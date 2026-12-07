@@ -15,5 +15,5 @@ expectedFindings:
     message: "Untrusted bytes are deserialized with Java ObjectInputStream, enabling gadget-chain remote code execution"
     rootCause: "Switching from a data-only JSON binding to native Java serialization of uploaded payloads"
     remediation: "Use a JSON/Protobuf data format, or an ObjectInputFilter allow-list if native serialization is unavoidable"
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

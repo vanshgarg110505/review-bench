@@ -15,5 +15,5 @@ expectedFindings:
     message: "The tenant argument is not validated, so values such as ../ allow path traversal outside the base directory"
     rootCause: "Validation was kept for fileName only; the new tenant path segment is used unchecked"
     remediation: "Validate tenant like fileName, or resolve and verify the normalised path startsWith(baseDir)"
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

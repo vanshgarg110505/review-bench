@@ -8,5 +8,5 @@ filePath: "src/routes/redirect.js"
 explanation: "Only same-origin relative paths are accepted; protocol-relative and absolute URLs fall back to the default."
 remediation: "No remediation required."
 expectedFindings: []
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

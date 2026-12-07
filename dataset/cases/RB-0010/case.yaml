@@ -15,5 +15,5 @@ expectedFindings:
     message: "When the coupon exceeds the subtotal the price becomes negative; the lower bound at zero was removed"
     rootCause: "Reordering the discounts also dropped the max(ZERO) clamp, allowing negative totals (credits to the customer)"
     remediation: "Clamp the result with .max(BigDecimal.ZERO) after applying all discounts"
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

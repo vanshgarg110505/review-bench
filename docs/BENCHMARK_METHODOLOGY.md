@@ -108,7 +108,7 @@ Providers that are non-deterministic need `repeats > 1`. Repeated executions are
 - **Greedy assignment** is not globally optimal; for cases with several close-together defects a different pairing could give a higher total score.
 - **Line tolerance** can match a finding to a neighbouring defect in dense code.
 - **Category mapping** of third-party tools into this taxonomy is approximate. Semgrep rules here carry explicit `reviewbench_category` metadata; findings from rules without it are `OTHER` and rarely match.
-- **Dataset size and authorship.** The shipped dataset is small, written by the project authors, and has **not** been independently reviewed (`verifiedBy` says so). Differences between providers on 36 cases are not statistically significant; treat results as indicative.
+- **Dataset size and authorship.** The shipped dataset (version 1.0.1) is small and was written by the project authors (AI-assisted). It was reviewed by one person, Vansh, on 2026-12-07, who found no problems (`verifiedBy`/`verifiedAt` record this). That is a single reviewer without a second opinion, and the depth of the review is not recorded. Differences between providers on 36 cases are not statistically significant; treat results as indicative.
 - **Clean cases** only measure false positives on the specific code shown.
 - **Single-file cases** do not test cross-file reasoning.
 - **Semgrep (the only local tool)** ships with a 41-rule custom ruleset written for general vulnerable patterns (not per case). It leaves business logic, edge cases and most authorization bugs uncovered by design. It was tuned after seeing the dataset's clean cases to avoid false positives, so its false-positive rate here is optimistic. Its recall reflects this ruleset, not Semgrep's ceiling.

@@ -15,5 +15,5 @@ expectedFindings:
     message: "Catching Exception and returning false swallows the error without logging; a failure in markPaid after a successful charge is indistinguishable from a declined card"
     rootCause: "Overly broad catch hides the failure cause and loses the logging and typed exception of the previous version"
     remediation: "Catch GatewayException specifically, log it, and let persistence errors propagate or be compensated"
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

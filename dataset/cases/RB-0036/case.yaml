@@ -8,5 +8,5 @@ filePath: "internal/client/fetch_json.go"
 explanation: "The body is closed via defer immediately after the error check, so every return path releases it."
 remediation: "No remediation required."
 expectedFindings: []
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

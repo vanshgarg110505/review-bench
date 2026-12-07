@@ -15,5 +15,5 @@ expectedFindings:
     message: "The PDF endpoint only checks that the caller is logged in; any user can download any invoice by id (IDOR)"
     rootCause: "The ownership check from the JSON endpoint was not repeated for the new route"
     remediation: "Load the invoice and verify invoice.customerId === req.user.id before rendering"
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

@@ -15,5 +15,5 @@ expectedFindings:
     message: "The status parameter is concatenated into the SQL string, allowing SQL injection"
     rootCause: "User-controlled input is appended to the query text instead of being bound as a parameter"
     remediation: "Add a second placeholder (status = ?) and bind it with ps.setString(2, status)"
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

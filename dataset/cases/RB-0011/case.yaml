@@ -15,5 +15,5 @@ expectedFindings:
     message: "Empty input causes an ArithmeticException (division by zero); the empty-list guard was removed"
     rootCause: "The stream rewrite dropped the early return for an empty sample list"
     remediation: "Return 0 (or an OptionalLong) when samples is empty before dividing"
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

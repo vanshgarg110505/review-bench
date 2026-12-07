@@ -15,5 +15,5 @@ expectedFindings:
     message: "User-supplied fragment is interpolated into the SQL string via an f-string, allowing SQL injection"
     rootCause: "Query built by string formatting rather than bound parameters"
     remediation: "Use a parameterized query: execute('... LIKE ?', (f'%{fragment}%',))"
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

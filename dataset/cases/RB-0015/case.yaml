@@ -15,5 +15,5 @@ expectedFindings:
     message: "pickle.loads on a client-supplied session token allows arbitrary code execution"
     rootCause: "Session data coming from the client is deserialized with an unsafe, code-executing format"
     remediation: "Keep JSON, or sign/encrypt the token and verify before decoding"
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

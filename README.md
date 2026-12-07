@@ -12,7 +12,7 @@ The one real tool, `local-semgrep` (Semgrep in a locked-down Docker container wi
 
 ## Features
 
-- 36-case dataset (27 buggy, 9 clean) across 13 bug categories and Java, Python, JavaScript, TypeScript and Go. **Authored by this project and not yet independently reviewed**; see `docs/DATASET_GUIDE.md`.
+- 36-case dataset (27 buggy, 9 clean) across 13 bug categories and Java, Python, JavaScript, TypeScript and Go. Written by the project (AI-assisted) and **reviewed by one person (Vansh, 2026-12-07), who found no problems**; no second reviewer and no external expert review. See `docs/DATASET_GUIDE.md`.
 - Pluggable providers (Strategy + Factory); failures, timeouts and malformed output are recorded per case and never abort a run.
 - One-to-one finding matching with configurable weights; documented in [`docs/BENCHMARK_METHODOLOGY.md`](docs/BENCHMARK_METHODOLOGY.md).
 - Metrics: precision, recall, F1, case-level false-positive rate, severity-weighted recall, critical detection rate, duplicate rate, latency, failure rate (cost metrics when a provider reports cost).

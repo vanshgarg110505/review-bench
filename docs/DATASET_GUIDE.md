@@ -57,13 +57,19 @@ Clean cases measure false positives. Each one is a realistic change that touches
 2. Write `original` and `modified` code (roughly 15-60 lines, realistic, compilable-looking). The defect must be introduced by the change. Do not hint at the answer in comments or identifiers.
 3. Add the definition in `tools/cases_*.py` (use `case(...)` / `clean_case(...)` and `finding(...)` from `casekit.py`) and run `python dataset/tools/build_cases.py`. Ids are assigned in definition order (buggy first, then clean), so appending buggy cases renumbers clean ones; do this before publishing results against a dataset version, and bump `version` in `build_cases.py` whenever case content changes.
 4. Run `python dataset/tools/validate.py`.
-5. Get a second person to review the ground truth before it is treated as verified.
+5. Get someone other than the author to review the ground truth before it is treated as verified, and record them in `verifiedBy`.
 
 New languages need no code changes; add cases with the new `language` value.
 
 ## Verification status
 
-Every case currently carries `verifiedBy: "ReviewBench authors (pending independent review)"`. The ground truth was written by the dataset authors and checked mechanically (line ranges, schema, diff generation), but **has not been independently reviewed**. Treat results as preliminary until a second reviewer signs off, and update `verifiedBy`/`verifiedAt` only when that actually happens.
+Dataset version 1.0.1: every case carries `verifiedBy: "Vansh"` and `verifiedAt: "2026-12-07"`. The ground truth was written by the project authors (AI-assisted), checked mechanically (line ranges, schema, diff generation), and then reviewed by one person who found no problems. This is **single-reviewer verification**: there is no second reviewer, no recorded checklist, and no external expert. Treat results as indicative, not definitive.
+
+Version 1.0.0 (same cases) carried `ReviewBench authors (pending independent review)`. Runs made on 1.0.0 stay linked to that version's content hash; the History page warns when runs span both.
+
+**Changing `verifiedBy`/`verifiedAt` or any case file changes the content hash, so it needs a new `version` in `dataset/dataset.yaml`** (generated from `dataset/tools/build_cases.py`). Only record a reviewer who actually reviewed the cases.
+
+The content hash ignores line-ending differences (CRLF vs LF), and `.gitattributes` pins dataset files to LF, so a Windows clone and a Linux clone hash identically.
 
 ## Known limitations
 

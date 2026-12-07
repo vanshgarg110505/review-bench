@@ -15,5 +15,5 @@ expectedFindings:
     message: "Database query executed once per id inside a loop (N+1 queries) instead of a single batched findAllById"
     rootCause: "The batch lookup was replaced with per-item repository calls"
     remediation: "Use repository.findAllById(ids) and map the result"
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

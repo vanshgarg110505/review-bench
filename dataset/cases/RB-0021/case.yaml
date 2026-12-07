@@ -15,5 +15,5 @@ expectedFindings:
     message: "Read-then-write without a transaction or row lock lets concurrent debits both pass the balance check and overdraw the wallet (lost update)"
     rootCause: "The atomic conditional UPDATE was replaced by separate SELECT and UPDATE statements"
     remediation: "Use a single conditional UPDATE, or SELECT ... FOR UPDATE inside a transaction"
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

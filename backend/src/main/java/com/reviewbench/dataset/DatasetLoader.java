@@ -65,7 +65,7 @@ public class DatasetLoader {
         Path caseFile = dir.resolve("case.yaml");
         byte[] caseBytes = Files.readAllBytes(caseFile);
         RawCase raw = yaml.readValue(caseBytes, RawCase.class);
-        digest.update(caseBytes);
+        digest.update(lineEndingNeutral(caseBytes));
 
         if (raw.id() == null || !SAFE_ID.matcher(raw.id()).matches() || !raw.id().equals(dir.getFileName().toString())) {
             throw new DatasetException("Case id must match its directory name and be [A-Za-z0-9_-]: " + dir.getFileName());
@@ -120,8 +120,16 @@ public class DatasetLoader {
             throw new DatasetException("Path escapes dataset root: " + file);
         }
         byte[] bytes = Files.readAllBytes(real);
-        digest.update(bytes);
+        digest.update(lineEndingNeutral(bytes));
         return new String(bytes, StandardCharsets.UTF_8).replace("\r\n", "\n");
+    }
+
+    private static final String CRLF = String.valueOf((char) 13) + (char) 10;
+    private static final String LF = String.valueOf((char) 10);
+
+    /** The content hash must not depend on how a checkout stored line endings (Windows autocrlf vs Linux). */
+    static byte[] lineEndingNeutral(byte[] bytes) {
+        return new String(bytes, StandardCharsets.UTF_8).replace(CRLF, LF).getBytes(StandardCharsets.UTF_8);
     }
 
     private static MessageDigest sha256() {

@@ -15,5 +15,5 @@ expectedFindings:
     message: "Writes to the map are no longer protected by the mutex, causing a data race with concurrent readers (and possible fatal 'concurrent map writes')"
     rootCause: "Lock/Unlock were removed from Set while Get still relies on the RWMutex"
     remediation: "Restore s.mu.Lock() and defer s.mu.Unlock() in Set"
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

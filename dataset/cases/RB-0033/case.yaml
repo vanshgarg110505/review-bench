@@ -8,5 +8,5 @@ filePath: "app/importers/yaml_loader.py"
 explanation: "yaml.safe_load only constructs plain data types, and the result shape is validated."
 remediation: "No remediation required."
 expectedFindings: []
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

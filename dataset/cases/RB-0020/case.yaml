@@ -15,5 +15,5 @@ expectedFindings:
     message: "The redirect target comes straight from the query string without validation, enabling open redirect / phishing"
     rootCause: "User-controlled URL is passed to res.redirect"
     remediation: "Only allow relative paths starting with a single '/', or check against an allow-list of hosts"
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

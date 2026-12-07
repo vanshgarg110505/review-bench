@@ -15,5 +15,5 @@ expectedFindings:
     message: "The resize listener is never removed on unmount, leaking the component and calling setState on an unmounted component"
     rootCause: "The cleanup function returned from useEffect was dropped, and an anonymous handler cannot be removed anyway"
     remediation: "Keep a named handler and return a cleanup that calls removeEventListener"
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

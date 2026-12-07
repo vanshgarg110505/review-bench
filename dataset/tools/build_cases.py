@@ -18,8 +18,8 @@ import cases_other  # noqa: E402
 
 DATASET = Path(__file__).resolve().parent.parent
 CASES_DIR = DATASET / "cases"
-VERIFIED_BY = "ReviewBench authors (pending independent review)"
-VERIFIED_AT = "2026-12-02"
+VERIFIED_BY = "Vansh"
+VERIFIED_AT = "2026-12-07"
 
 
 def q(value):
@@ -106,7 +106,7 @@ def main():
 
     (DATASET / "dataset.yaml").write_text(
         'name: "reviewbench-core"\n'
-        'version: "1.0.0"\n'
+        'version: "1.0.1"\n'
         'description: "Core ReviewBench dataset: realistic code changes with hand-written ground truth, '
         'including clean changes for false-positive measurement."\n',
         encoding="utf-8", newline="\n")

@@ -15,5 +15,5 @@ expectedFindings:
     message: "The API key (Authorization header) and card token are written to the log"
     rootCause: "Credentials and payment tokens included in a debug log statement"
     remediation: "Remove the statement or log only non-sensitive metadata such as amount and status"
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

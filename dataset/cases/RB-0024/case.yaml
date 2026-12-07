@@ -22,5 +22,5 @@ expectedFindings:
     message: "includes() on an array inside filter makes intersect O(n*m)"
     rootCause: "The Set lookup table was removed"
     remediation: "Build a Set from b and use has()"
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

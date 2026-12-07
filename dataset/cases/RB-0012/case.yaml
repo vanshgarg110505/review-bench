@@ -15,5 +15,5 @@ expectedFindings:
     message: "Logging the whole LoginRequest record writes the plaintext password to the logs (record toString includes every component)"
     rootCause: "Object with a credential field is logged via its default toString"
     remediation: "Log only non-sensitive fields such as username and deviceId, or override toString to redact the password"
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

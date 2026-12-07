@@ -15,5 +15,5 @@ expectedFindings:
     message: "The error from Exec is discarded; on failure res is nil and the next call panics, and callers never learn the archive failed"
     rootCause: "Error handling replaced with blank identifiers"
     remediation: "Check and wrap err from Exec and RowsAffected as before"
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

@@ -15,5 +15,5 @@ expectedFindings:
     message: "The writer is closed only on the success path; an IOException while writing leaks the file handle"
     rootCause: "try-with-resources was replaced by a manual close() that is skipped when an exception is thrown"
     remediation: "Restore try-with-resources or close the writer in a finally block"
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

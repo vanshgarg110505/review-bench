@@ -15,5 +15,5 @@ expectedFindings:
     message: "The cache has no size bound or eviction, and keys are full URLs including query strings, so memory grows without limit"
     rootCause: "The LRU eviction (removeEldestEntry) was dropped when switching to ConcurrentHashMap"
     remediation: "Use a bounded cache (e.g. Caffeine with maximumSize and expireAfterWrite)"
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

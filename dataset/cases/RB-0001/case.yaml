@@ -15,5 +15,5 @@ expectedFindings:
     message: "getNickname() may return null for users without a nickname, so trim() throws NullPointerException"
     rootCause: "The null check on the nickname was removed while the field is still nullable"
     remediation: "Keep the null check: if (nick != null && !nick.isBlank()) return nick.trim();"
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

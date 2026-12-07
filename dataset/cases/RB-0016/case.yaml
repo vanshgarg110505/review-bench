@@ -15,5 +15,5 @@ expectedFindings:
     message: "The file is closed only on the success path; json.load or the ValueError leaves the handle open"
     rootCause: "with-statement removed in favor of an explicit close() that is skipped on exceptions"
     remediation: "Use a with-statement or try/finally"
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

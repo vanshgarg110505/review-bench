@@ -17,6 +17,8 @@ import org.junit.jupiter.api.io.TempDir;
 class DatasetLoaderTest {
 
     private static final Path REAL_DATASET = Path.of("..", "dataset");
+    private static final String CRLF = String.valueOf((char) 13) + (char) 10;
+    private static final String LF = String.valueOf((char) 10);
 
     private final DatasetLoader loader = new DatasetLoader();
 
@@ -67,6 +69,24 @@ class DatasetLoaderTest {
     @Test
     void contentHashIsStableAcrossLoads() throws IOException {
         assertThat(loader.load(REAL_DATASET).contentHash()).isEqualTo(loader.load(REAL_DATASET).contentHash());
+    }
+
+    @Test
+    void contentHashIsIdenticalForLfAndCrlfCheckouts(@TempDir Path tmp) throws IOException {
+        Path crlf = tmp.resolve("crlf");
+        try (var walk = Files.walk(REAL_DATASET)) {
+            for (Path src : walk.filter(Files::isRegularFile).filter(p -> !p.toString().contains("tools")).toList()) {
+                Path dst = crlf.resolve(REAL_DATASET.relativize(src).toString());
+                Files.createDirectories(dst.getParent());
+                Files.writeString(dst, Files.readString(src).replace(CRLF, LF).replace(LF, CRLF));
+            }
+        }
+        assertThat(Files.readString(crlf.resolve("cases/RB-0001/case.yaml"))).contains(CRLF);
+        var lf = loader.load(REAL_DATASET);
+        var windows = loader.load(crlf);
+        assertThat(windows.contentHash()).as("CRLF checkout must hash the same as LF").isEqualTo(lf.contentHash());
+        assertThat(windows.cases().get(0).modifiedCode()).doesNotContain(String.valueOf((char) 13));
+        assertThat(windows.cases()).hasSameSizeAs(lf.cases());
     }
 
     @Test

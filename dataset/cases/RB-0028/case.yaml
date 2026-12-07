@@ -8,5 +8,5 @@ filePath: "src/main/java/com/acme/orders/OrderListDao.java"
 explanation: "The ORDER BY column is concatenated, but only from a closed switch over literal column names; user input never reaches the SQL text. Values remain bound parameters."
 remediation: "No remediation required."
 expectedFindings: []
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"

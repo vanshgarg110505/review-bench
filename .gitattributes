@@ -1,0 +1,4 @@
+# Keep dataset files byte-identical on every platform so the dataset content hash is reproducible.
+dataset/cases/** text eol=lf
+dataset/dataset.yaml text eol=lf
+* text=auto

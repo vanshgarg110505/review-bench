@@ -8,5 +8,5 @@ filePath: "src/main/java/com/acme/io/ChecksumUtil.java"
 explanation: "A pure refactor from try/finally to try-with-resources; the stream is closed on every path."
 remediation: "No remediation required."
 expectedFindings: []
-verifiedBy: "ReviewBench authors (pending independent review)"
-verifiedAt: "2026-12-02"
+verifiedBy: "Vansh"
+verifiedAt: "2026-12-07"
