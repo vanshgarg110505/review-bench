@@ -1,0 +1,12 @@
+id: "RB-0032"
+language: "java"
+category: "BROKEN_AUTHORIZATION"
+severity: "LOW"
+clean: true
+description: "Add endpoint to read a user's login history"
+filePath: "src/main/java/com/acme/admin/UserAdminController.java"
+explanation: "The new endpoint carries the same method-security expression as the existing one, restricting access to admins and the user themself."
+remediation: "No remediation required."
+expectedFindings: []
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

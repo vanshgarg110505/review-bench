@@ -1,0 +1,12 @@
+id: "RB-0030"
+language: "java"
+category: "RACE_CONDITION"
+severity: "LOW"
+clean: true
+description: "Replace synchronized counter with concurrent map"
+filePath: "src/main/java/com/acme/metrics/HitCounter.java"
+explanation: "Map.merge on a ConcurrentHashMap performs the read-modify-write atomically, so removing synchronized is safe here."
+remediation: "No remediation required."
+expectedFindings: []
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

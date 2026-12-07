@@ -1,0 +1,18 @@
+--- a/src/main/java/com/acme/orders/OrderListDao.java
++++ b/src/main/java/com/acme/orders/OrderListDao.java
+@@ -15,8 +15,13 @@
+         this.dataSource = dataSource;
+     }
+ 
+-    public List<Long> listIds(long customerId) throws SQLException {
+-        String sql = "SELECT id FROM orders WHERE customer_id = ? ORDER BY id";
++    public List<Long> listIds(long customerId, String sortBy) throws SQLException {
++        String column = switch (sortBy) {
++            case "date" -> "created_at";
++            case "total" -> "total_amount";
++            default -> "id";
++        };
++        String sql = "SELECT id FROM orders WHERE customer_id = ? ORDER BY " + column;
+         List<Long> ids = new ArrayList<>();
+         try (Connection c = dataSource.getConnection();
+              PreparedStatement ps = c.prepareStatement(sql)) {

@@ -1,0 +1,312 @@
+rules:
+  - id: rb.java.resource-not-closed
+    languages: [java]
+    severity: WARNING
+    message: A stream, reader, writer or connection is opened but never closed in this method and is not managed by try-with-resources. It leaks on every call, and certainly on the exception path. Use try-with-resources.
+    patterns:
+      - pattern-either:
+          - pattern: $T $V = new FileInputStream(...);
+          - pattern: $T $V = new FileOutputStream(...);
+          - pattern: $T $V = new FileReader(...);
+          - pattern: $T $V = new FileWriter(...);
+          - pattern: $T $V = new BufferedReader(...);
+          - pattern: $T $V = new BufferedWriter(...);
+          - pattern: $T $V = new Socket(...);
+          - pattern: $T $V = $DS.getConnection(...);
+          - pattern: $T $V = Files.newInputStream(...);
+          - pattern: $T $V = Files.newBufferedReader(...);
+      - pattern-not-inside: |
+          try ($T2 $V2 = ...) { ... }
+      - pattern-not-inside: |
+          try ($T2 $V2 = ...; $T3 $V3 = ...) { ... }
+      - pattern-not-inside: |
+          try ($T2 $V2 = ...; $T3 $V3 = ...; $T4 $V4 = ...) { ... }
+      - pattern-not-inside: |
+          $R $M(...) { ... $V.close(); ... }
+      - pattern-not-inside: |
+          $R $M(...) { ... return $V; ... }
+    metadata:
+      reviewbench_category: RESOURCE_LEAK
+      reviewbench_severity: MEDIUM
+
+  - id: rb.java.sql-string-concat
+    languages: [java]
+    severity: ERROR
+    message: SQL query is built by concatenating a variable into the statement, which allows SQL injection. Use a parameterized PreparedStatement.
+    pattern-either:
+      - pattern: $STMT.executeQuery("..." + $X)
+      - pattern: $STMT.executeQuery("..." + $X + ...)
+      - pattern: $STMT.executeUpdate("..." + $X)
+      - pattern: $STMT.executeUpdate("..." + $X + ...)
+      - pattern: $STMT.execute("..." + $X)
+      - pattern: $STMT.execute("..." + $X + ...)
+      - pattern: $C.prepareStatement("..." + $X)
+      - pattern: $C.prepareStatement("..." + $X + ...)
+      - pattern: $J.query("..." + $X, ...)
+      - pattern: $J.query("..." + $X + ..., ...)
+      - pattern: $J.queryForObject("..." + $X, ...)
+      - pattern: $J.queryForObject("..." + $X + ..., ...)
+      - pattern: $E.createQuery("..." + $X + ...)
+      - pattern: $E.createNativeQuery("..." + $X + ...)
+      - pattern: $STMT.executeQuery(String.format("...", ...))
+      - pattern: $C.prepareStatement(String.format("...", ...))
+    metadata:
+      reviewbench_category: SQL_INJECTION
+      reviewbench_severity: CRITICAL
+
+  - id: rb.java.sql-built-from-parameter-then-executed
+    languages: [java]
+    severity: ERROR
+    message: A SQL string is built by concatenating a method parameter and is then passed to a statement. Even through prepareStatement, the concatenated value is part of the SQL text and allows SQL injection. Bind it as a parameter (?) instead.
+    patterns:
+      - pattern-either:
+          - pattern: |
+              String $S = "..." + $X + ...;
+              ...
+              $C.prepareStatement($S);
+          - pattern: |
+              String $S = "..." + $X + ...;
+              ...
+              $ST.executeQuery($S);
+          - pattern: |
+              String $S = "..." + $X + ...;
+              ...
+              $ST.executeUpdate($S);
+      - pattern-inside: |
+          $R $M(..., $T $X, ...) { ... }
+    metadata:
+      reviewbench_category: SQL_INJECTION
+      reviewbench_severity: CRITICAL
+
+  - id: rb.java.insecure-deserialization
+    languages: [java]
+    severity: ERROR
+    message: Untrusted data is deserialized with ObjectInputStream without a class filter, which can lead to remote code execution through gadget chains. Use a typed format such as JSON or an ObjectInputFilter allow-list.
+    patterns:
+      - pattern-either:
+          - pattern: new ObjectInputStream(...).readObject()
+          - pattern: $IN.readObject()
+      - pattern-not-inside: |
+          $R $M(...) { ... $F.setObjectInputFilter(...); ... }
+    metadata:
+      reviewbench_category: INSECURE_DESERIALIZATION
+      reviewbench_severity: CRITICAL
+
+  - id: rb.java.xml-or-yaml-unsafe-load
+    languages: [java]
+    severity: ERROR
+    message: A general-purpose YAML loader instantiates arbitrary classes from the input, which allows remote code execution on untrusted data. Use a safe constructor or a typed parser.
+    pattern-either:
+      - pattern: new Yaml().load(...)
+      - pattern: new XMLDecoder(...).readObject()
+    metadata:
+      reviewbench_category: INSECURE_DESERIALIZATION
+      reviewbench_severity: CRITICAL
+
+  - id: rb.java.path-built-from-input
+    languages: [java]
+    severity: ERROR
+    message: A file path is built by concatenating or resolving a value that is not normalized and checked against the base directory, which allows path traversal ("../") to escape the intended folder. Normalize the result and verify it still starts with the base directory.
+    patterns:
+      - pattern-either:
+          - pattern: new File($BASE, $X)
+          - pattern: $BASEPATH.resolve($X)
+          - pattern: Paths.get($BASE, $X)
+          - pattern: new File($BASE + $X)
+          - pattern: new FileInputStream($BASE + $X)
+      - metavariable-regex:
+          metavariable: $X
+          regex: ^[a-zA-Z_][a-zA-Z0-9_.()]*$
+      - pattern-not-inside: |
+          $R $M(...) { ... $P.normalize(); ... startsWith(...); ... }
+      - pattern-not-inside: |
+          $R $M(...) { ... toRealPath(...); ... startsWith(...); ... }
+      - pattern-not-inside: |
+          $R $M(...) { ... getCanonicalPath(...); ... startsWith(...); ... }
+      - pattern-not-inside: |
+          $R $M(...) { ... if (<... $X.contains("..") ...>) { ... } ... }
+      - pattern-not-inside: |
+          $R $M(...) { ... $X.matches(...); ... }
+      - pattern-not: $BASEPATH.resolve("...")
+    metadata:
+      reviewbench_category: INSECURE_INPUT_VALIDATION
+      reviewbench_severity: HIGH
+
+  - id: rb.java.empty-catch
+    languages: [java]
+    severity: WARNING
+    message: The exception is caught and silently swallowed. Failures are hidden from callers and from logs, so the program continues in an unknown state. Handle, log or rethrow it.
+    pattern: |
+      try { ... } catch ($T $E) { }
+    metadata:
+      reviewbench_category: EXCEPTION_HANDLING
+      reviewbench_severity: MEDIUM
+
+  - id: rb.java.catch-throwable-or-generic-ignored
+    languages: [java]
+    severity: WARNING
+    message: A broad exception type is caught and only its stack trace is printed, so the error is neither propagated nor handled. Catch specific exceptions and handle or rethrow them.
+    pattern: |
+      try { ... } catch ($T $E) { $E.printStackTrace(); }
+    metadata:
+      reviewbench_category: EXCEPTION_HANDLING
+      reviewbench_severity: MEDIUM
+
+  - id: rb.java.logging-sensitive-value
+    languages: [java]
+    severity: ERROR
+    message: A password, token, secret or other credential-like value is written to the log. Logs are widely readable and long-lived. Mask or omit the value.
+    patterns:
+      - pattern-either:
+          - pattern: $LOG.info(..., $X, ...)
+          - pattern: $LOG.debug(..., $X, ...)
+          - pattern: $LOG.warn(..., $X, ...)
+          - pattern: $LOG.error(..., $X, ...)
+          - pattern: $LOG.trace(..., $X, ...)
+          - pattern: $LOG.info($STR + $X)
+          - pattern: $LOG.debug($STR + $X)
+          - pattern: $LOG.warn($STR + $X)
+      - metavariable-regex:
+          metavariable: $X
+          regex: (?is)^(?!\s*["'])(?!.*(mask|redact|hash|sanitiz|obfuscat|digest)).*(password|passwd|secret|token|apikey|api_key|credential|ssn|cardnumber|cvv).*$
+    metadata:
+      reviewbench_category: SENSITIVE_LOGGING
+      reviewbench_severity: HIGH
+
+  - id: rb.java.mutable-static-collection-grows
+    languages: [java]
+    severity: WARNING
+    message: Entries are added to a static collection that is never evicted or cleared anywhere in the class. It grows for the lifetime of the process and eventually exhausts memory. Bound it (LRU, expiry) or remove entries.
+    patterns:
+      - pattern-either:
+          - pattern: $F.put(...)
+          - pattern: $F.add(...)
+      - pattern-inside: |
+          class $C { ... static final $T $F = new $X(...); ... }
+      - pattern-not-inside: |
+          class $C { ... $R $M(...) { ... $F.remove(...); ... } ... }
+      - pattern-not-inside: |
+          class $C { ... $R $M(...) { ... $F.clear(...); ... } ... }
+      - pattern-not-inside: |
+          class $C { ... $R $M(...) { ... $F.removeIf(...); ... } ... }
+      - pattern-not-inside: |
+          class $C { ... $R $M(...) { ... $F.poll(...); ... } ... }
+      - pattern-not-inside: |
+          class $C { ... $R $M(...) { ... $F.pollFirst(...); ... } ... }
+    metadata:
+      reviewbench_category: MEMORY_LEAK
+      reviewbench_severity: HIGH
+
+  - id: rb.java.query-inside-loop
+    languages: [java]
+    severity: WARNING
+    message: A database or repository call is made on every iteration of a loop (N+1 pattern). Latency grows linearly with the data size. Fetch the data in one batch query and look it up in memory.
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              for ($T $I : $COLL) { ... }
+          - pattern-inside: |
+              for (...; ...; ...) { ... }
+          - pattern-inside: |
+              $COLL.forEach(($I) -> { ... });
+      - pattern-either:
+          - pattern: $REPO.findById(...)
+          - pattern: $REPO.getById(...)
+          - pattern: $REPO.findBy$X(...)
+          - pattern: $REPO.getOne(...)
+          - pattern: $STMT.executeQuery(...)
+          - pattern: $J.queryForObject(...)
+          - pattern: $J.queryForList(...)
+    metadata:
+      reviewbench_category: PERFORMANCE
+      reviewbench_severity: MEDIUM
+
+  - id: rb.java.check-then-act-on-concurrent-map
+    languages: [java]
+    severity: WARNING
+    message: A thread-safe map is read and then written in two separate steps (check-then-act). Another thread can change it in between, so updates are lost or duplicated. Use the atomic operations putIfAbsent, computeIfAbsent, compute or merge.
+    patterns:
+      - pattern-either:
+          - pattern: |
+              if ($M.get($K) == null) { ... $M.put($K, ...); ... }
+          - pattern: |
+              if (!$M.containsKey($K)) { ... $M.put($K, ...); ... }
+          - pattern: |
+              if ($M.get($K) != null) { ... $M.put($K, ...); ... }
+          - pattern: |
+              $V = $M.get($K);
+              ...
+              $M.put($K, $W);
+      - pattern-inside: |
+          class $C { ... $T $M = new $IMPL(...); ... }
+      - metavariable-regex:
+          metavariable: $IMPL
+          regex: ^Concurrent(Hash|SkipList)Map.*$
+      - pattern-not-inside: |
+          synchronized ($L) { ... }
+      - pattern-not-inside: |
+          $R $M2(...) { ... $LOCK.lock(); ... }
+      - pattern-not-inside: |
+          synchronized $R $M2(...) { ... }
+    metadata:
+      reviewbench_category: RACE_CONDITION
+      reviewbench_severity: HIGH
+
+  - id: rb.java.non-atomic-counter-on-shared-field
+    languages: [java]
+    severity: WARNING
+    message: A shared field is incremented with a non-atomic read-modify-write in a method that is not synchronized. Concurrent calls lose updates. Use AtomicInteger/AtomicLong, a lock, or synchronized.
+    patterns:
+      - pattern-either:
+          - pattern: this.$F++;
+          - pattern: this.$F += $X;
+          - pattern: $F++;
+      - pattern-inside: |
+          class $C { ... private $T $F; ... $R $M(...) { ... } ... }
+      - pattern-not-inside: |
+          synchronized ($L) { ... }
+      - pattern-not-inside: |
+          synchronized $R $M(...) { ... }
+      - pattern-not-inside: |
+          $R $M(...) { ... $LOCK.lock(); ... }
+      - pattern-not-inside: |
+          class $C { ... private volatile $T $F; ... }
+    metadata:
+      reviewbench_category: RACE_CONDITION
+      reviewbench_severity: HIGH
+
+  - id: rb.java.nullable-lookup-dereferenced
+    languages: [java]
+    severity: WARNING
+    message: The result of a lookup that returns null when the key is missing (Map.get) is dereferenced immediately without a null check. This throws NullPointerException for absent keys. Check for null or use getOrDefault/Optional.
+    patterns:
+      - pattern-either:
+          - pattern: $M.get(...).$METHOD(...)
+      - pattern-not-inside: |
+          if ($M.get(...) != null) { ... }
+      - pattern-not-inside: |
+          if ($M.containsKey(...)) { ... }
+    metadata:
+      reviewbench_category: NULL_POINTER
+      reviewbench_severity: MEDIUM
+
+  - id: rb.java.optional-get-without-check
+    languages: [java]
+    severity: WARNING
+    message: Optional.get() is called without checking isPresent(); this throws NoSuchElementException when the value is absent. Use orElse, orElseThrow with a clear message, or ifPresent.
+    patterns:
+      - pattern: $O.get()
+      - pattern-inside: |
+          Optional<$T> $O = ...;
+          ...
+      - pattern-not-inside: |
+          if ($O.isPresent()) { ... }
+      - pattern-not-inside: |
+          if ($O.isEmpty()) { ... }
+          ...
+      - pattern-not-inside: |
+          if (!$O.isPresent()) { ... }
+          ...
+    metadata:
+      reviewbench_category: NULL_POINTER
+      reviewbench_severity: MEDIUM

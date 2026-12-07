@@ -1,0 +1,19 @@
+id: "RB-0022"
+language: "typescript"
+category: "MEMORY_LEAK"
+severity: "MEDIUM"
+clean: false
+description: "Track window width in a hook"
+filePath: "src/hooks/useWindowWidth.ts"
+explanation: "Each mount adds another listener that keeps the closure (and React state) alive for the page lifetime."
+remediation: "Restore the cleanup callback."
+expectedFindings:
+  - lineStart: 7
+    lineEnd: 7
+    category: "MEMORY_LEAK"
+    severity: "MEDIUM"
+    message: "The resize listener is never removed on unmount, leaking the component and calling setState on an unmounted component"
+    rootCause: "The cleanup function returned from useEffect was dropped, and an anonymous handler cannot be removed anyway"
+    remediation: "Keep a named handler and return a cleanup that calls removeEventListener"
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

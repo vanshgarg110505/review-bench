@@ -1,0 +1,19 @@
+id: "RB-0020"
+language: "javascript"
+category: "INSECURE_INPUT_VALIDATION"
+severity: "MEDIUM"
+clean: false
+description: "Redirect users back after login"
+filePath: "src/routes/auth.js"
+explanation: "An attacker can craft a login link with ?next=https://evil.example to redirect victims after authentication."
+remediation: "Validate next as a same-origin relative path."
+expectedFindings:
+  - lineStart: 8
+    lineEnd: 8
+    category: "INSECURE_INPUT_VALIDATION"
+    severity: "MEDIUM"
+    message: "The redirect target comes straight from the query string without validation, enabling open redirect / phishing"
+    rootCause: "User-controlled URL is passed to res.redirect"
+    remediation: "Only allow relative paths starting with a single '/', or check against an allow-list of hosts"
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

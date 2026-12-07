@@ -1,0 +1,10 @@
+--- a/src/main/java/com/acme/auth/LoginService.java
++++ b/src/main/java/com/acme/auth/LoginService.java
+@@ -14,6 +14,7 @@
+     public record LoginRequest(String username, String password, String deviceId) {}
+ 
+     public boolean login(LoginRequest request) {
++        log.info("Login request: {}", request);
+         boolean ok = store.verify(request.username(), request.password());
+         log.info("Login attempt for user {} succeeded={}", request.username(), ok);
+         return ok;

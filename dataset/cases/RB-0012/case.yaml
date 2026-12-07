@@ -1,0 +1,19 @@
+id: "RB-0012"
+language: "java"
+category: "SENSITIVE_LOGGING"
+severity: "HIGH"
+clean: false
+description: "Add request logging to login flow"
+filePath: "src/main/java/com/acme/auth/LoginService.java"
+explanation: "The record's generated toString prints username, password and deviceId. Credentials end up in log files and aggregation systems."
+remediation: "Remove the statement or log selected fields; redact secrets in toString."
+expectedFindings:
+  - lineStart: 17
+    lineEnd: 17
+    category: "SENSITIVE_LOGGING"
+    severity: "HIGH"
+    message: "Logging the whole LoginRequest record writes the plaintext password to the logs (record toString includes every component)"
+    rootCause: "Object with a credential field is logged via its default toString"
+    remediation: "Log only non-sensitive fields such as username and deviceId, or override toString to redact the password"
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

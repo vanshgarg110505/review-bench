@@ -1,0 +1,15 @@
+--- a/app/clients/payment_client.py
++++ b/app/clients/payment_client.py
+@@ -6,9 +6,11 @@
+ 
+ 
+ def charge(api_key: str, card_token: str, amount_cents: int) -> dict:
++    headers = {"Authorization": f"Bearer {api_key}"}
++    log.debug("POST charges headers=%s token=%s", headers, card_token)
+     resp = requests.post(
+         "https://payments.example.com/v1/charges",
+-        headers={"Authorization": f"Bearer {api_key}"},
++        headers=headers,
+         json={"token": card_token, "amount": amount_cents},
+         timeout=10,
+     )

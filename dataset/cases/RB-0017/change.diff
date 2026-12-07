@@ -1,0 +1,14 @@
+--- a/app/pagination.py
++++ b/app/pagination.py
+@@ -1,10 +1,5 @@
+-import math
+-
+-
+ def page_count(total_items: int, page_size: int) -> int:
+-    if page_size <= 0:
+-        raise ValueError("page_size must be positive")
+-    return max(1, math.ceil(total_items / page_size))
++    return total_items // page_size + 1
+ 
+ 
+ def page_slice(items: list, page: int, page_size: int) -> list:

@@ -1,0 +1,12 @@
+id: "RB-0031"
+language: "java"
+category: "SENSITIVE_LOGGING"
+severity: "LOW"
+clean: true
+description: "Log password reset requests with masked email"
+filePath: "src/main/java/com/acme/auth/AuditLogger.java"
+explanation: "The e-mail address is masked before logging and no secret or token is written."
+remediation: "No remediation required."
+expectedFindings: []
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

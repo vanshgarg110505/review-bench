@@ -1,0 +1,19 @@
+id: "RB-0018"
+language: "python"
+category: "SENSITIVE_LOGGING"
+severity: "MEDIUM"
+clean: false
+description: "Add debug logging for outbound payment calls"
+filePath: "app/clients/payment_client.py"
+explanation: "Debug logging is commonly enabled in production troubleshooting, which would persist secrets in log storage."
+remediation: "Do not log headers or tokens; redact if necessary."
+expectedFindings:
+  - lineStart: 10
+    lineEnd: 10
+    category: "SENSITIVE_LOGGING"
+    severity: "MEDIUM"
+    message: "The API key (Authorization header) and card token are written to the log"
+    rootCause: "Credentials and payment tokens included in a debug log statement"
+    remediation: "Remove the statement or log only non-sensitive metadata such as amount and status"
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

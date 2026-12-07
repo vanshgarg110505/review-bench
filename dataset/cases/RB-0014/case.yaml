@@ -1,0 +1,19 @@
+id: "RB-0014"
+language: "python"
+category: "SQL_INJECTION"
+severity: "CRITICAL"
+clean: false
+description: "Add search by username fragment"
+filePath: "app/repositories/user_repo.py"
+explanation: "The other methods bind parameters, but search() formats the input directly into SQL."
+remediation: "Bind the LIKE pattern as a parameter."
+expectedFindings:
+  - lineStart: 19
+    lineEnd: 19
+    category: "SQL_INJECTION"
+    severity: "CRITICAL"
+    message: "User-supplied fragment is interpolated into the SQL string via an f-string, allowing SQL injection"
+    rootCause: "Query built by string formatting rather than bound parameters"
+    remediation: "Use a parameterized query: execute('... LIKE ?', (f'%{fragment}%',))"
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

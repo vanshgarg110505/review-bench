@@ -1,0 +1,19 @@
+id: "RB-0005"
+language: "java"
+category: "RESOURCE_LEAK"
+severity: "MEDIUM"
+clean: false
+description: "Inline writer handling in CSV exporter"
+filePath: "src/main/java/com/acme/reports/CsvExporter.java"
+explanation: "close() is called at the end of the method but not in a finally block, so any exception during write leaves the file descriptor open."
+remediation: "Use try-with-resources for the BufferedWriter."
+expectedFindings:
+  - lineStart: 11
+    lineEnd: 11
+    category: "RESOURCE_LEAK"
+    severity: "MEDIUM"
+    message: "The writer is closed only on the success path; an IOException while writing leaks the file handle"
+    rootCause: "try-with-resources was replaced by a manual close() that is skipped when an exception is thrown"
+    remediation: "Restore try-with-resources or close the writer in a finally block"
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

@@ -1,0 +1,12 @@
+id: "RB-0035"
+language: "typescript"
+category: "NULL_POINTER"
+severity: "LOW"
+clean: true
+description: "Add typed accessor for optional timeout"
+filePath: "src/services/settings.ts"
+explanation: "The optional value is checked for undefined, non-finite and non-positive input before use."
+remediation: "No remediation required."
+expectedFindings: []
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

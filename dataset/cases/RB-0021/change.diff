@@ -1,0 +1,22 @@
+--- a/src/services/wallet.js
++++ b/src/services/wallet.js
+@@ -1,14 +1,13 @@
+ const db = require('../db');
+ 
+ async function debit(userId, amount) {
+-  const result = await db.query(
+-    'UPDATE wallets SET balance = balance - $2 WHERE user_id = $1 AND balance >= $2 RETURNING balance',
+-    [userId, amount]
+-  );
+-  if (result.rowCount === 0) {
++  const { rows } = await db.query('SELECT balance FROM wallets WHERE user_id = $1', [userId]);
++  const balance = rows[0].balance;
++  if (balance < amount) {
+     throw new Error('insufficient funds');
+   }
+-  return result.rows[0].balance;
++  await db.query('UPDATE wallets SET balance = $2 WHERE user_id = $1', [userId, balance - amount]);
++  return balance - amount;
+ }
+ 
+ module.exports = { debit };

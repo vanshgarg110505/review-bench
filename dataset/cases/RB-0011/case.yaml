@@ -1,0 +1,19 @@
+id: "RB-0011"
+language: "java"
+category: "EDGE_CASE"
+severity: "MEDIUM"
+clean: false
+description: "Compute average latency with streams"
+filePath: "src/main/java/com/acme/metrics/LatencyStats.java"
+explanation: "average() is called on windows that can be empty (e.g. right after startup). Integer division by zero throws instead of returning a neutral value, unlike percentile() which still guards."
+remediation: "Reinstate the isEmpty() guard or use LongStream.average().orElse(0)."
+expectedFindings:
+  - lineStart: 9
+    lineEnd: 9
+    category: "EDGE_CASE"
+    severity: "MEDIUM"
+    message: "Empty input causes an ArithmeticException (division by zero); the empty-list guard was removed"
+    rootCause: "The stream rewrite dropped the early return for an empty sample list"
+    remediation: "Return 0 (or an OptionalLong) when samples is empty before dividing"
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

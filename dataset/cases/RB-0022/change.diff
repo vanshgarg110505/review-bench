@@ -1,0 +1,13 @@
+--- a/src/hooks/useWindowWidth.ts
++++ b/src/hooks/useWindowWidth.ts
+@@ -4,9 +4,7 @@
+   const [width, setWidth] = useState<number>(window.innerWidth);
+ 
+   useEffect(() => {
+-    const onResize = () => setWidth(window.innerWidth);
+-    window.addEventListener('resize', onResize);
+-    return () => window.removeEventListener('resize', onResize);
++    window.addEventListener('resize', () => setWidth(window.innerWidth));
+   }, []);
+ 
+   return width;

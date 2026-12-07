@@ -1,0 +1,13 @@
+--- a/src/routes/invoices.js
++++ b/src/routes/invoices.js
+@@ -15,4 +15,10 @@
+   return res.json(invoice);
+ });
+ 
++router.get('/:id/pdf', requireAuth, async (req, res) => {
++  const pdf = await invoices.renderPdf(req.params.id);
++  res.type('application/pdf');
++  return res.send(pdf);
++});
++
+ module.exports = router;

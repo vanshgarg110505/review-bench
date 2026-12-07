@@ -1,0 +1,15 @@
+--- a/src/main/java/com/acme/files/AttachmentService.java
++++ b/src/main/java/com/acme/files/AttachmentService.java
+@@ -11,10 +11,10 @@
+         this.baseDir = baseDir.toAbsolutePath().normalize();
+     }
+ 
+-    public byte[] read(String fileName) throws IOException {
++    public byte[] read(String tenant, String fileName) throws IOException {
+         if (fileName.contains("..") || fileName.contains("/") || fileName.contains("\\")) {
+             throw new IllegalArgumentException("Invalid file name");
+         }
+-        return Files.readAllBytes(baseDir.resolve(fileName));
++        return Files.readAllBytes(baseDir.resolve(tenant).resolve(fileName));
+     }
+ }

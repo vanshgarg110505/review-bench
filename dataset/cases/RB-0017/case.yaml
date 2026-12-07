@@ -1,0 +1,19 @@
+id: "RB-0017"
+language: "python"
+category: "EDGE_CASE"
+severity: "MEDIUM"
+clean: false
+description: "Compute page count helper"
+filePath: "app/pagination.py"
+explanation: "With 100 items and page_size 10 this reports 11 pages, producing an empty trailing page."
+remediation: "Restore ceiling division and the page_size guard."
+expectedFindings:
+  - lineStart: 2
+    lineEnd: 2
+    category: "EDGE_CASE"
+    severity: "MEDIUM"
+    message: "Floor division plus one over-counts by one page when total_items is an exact multiple of page_size, and a zero page_size raises ZeroDivisionError"
+    rootCause: "Ceiling division and the page_size validation were replaced by an off-by-one formula"
+    remediation: "Use math.ceil(total_items / page_size) and validate page_size > 0"
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

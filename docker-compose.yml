@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: reviewbench
+      POSTGRES_USER: reviewbench
+      POSTGRES_PASSWORD: ${REVIEWBENCH_DB_PASSWORD:-reviewbench}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reviewbench"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      REVIEWBENCH_DB_URL: jdbc:postgresql://postgres:5432/reviewbench
+      REVIEWBENCH_DB_PASSWORD: ${REVIEWBENCH_DB_PASSWORD:-reviewbench}
+      REVIEWBENCH_API_KEY: ${REVIEWBENCH_API_KEY:-}
+      # Base64, 32 bytes. Unset disables credential storage (the Settings page says so).
+      REVIEWBENCH_SECRET_KEY: ${REVIEWBENCH_SECRET_KEY:-}
+      REVIEWBENCH_SECRET_KEY_PREVIOUS: ${REVIEWBENCH_SECRET_KEY_PREVIOUS:-}
+      REVIEWBENCH_DATASET_PATH: /app/dataset
+      REVIEWBENCH_WORKSPACE_PATH: /app/workspace
+      # Static analysis needs the host Docker socket, which is root-equivalent; off by default in Compose.
+      REVIEWBENCH_STATIC_ENABLED: "false"
+      REVIEWBENCH_CORS_ORIGINS: http://localhost:${REVIEWBENCH_FRONTEND_PORT:-8081}
+    ports:
+      - "127.0.0.1:${REVIEWBENCH_BACKEND_PORT:-8080}:8080"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:${REVIEWBENCH_FRONTEND_PORT:-8081}:80"
+
+volumes:
+  pgdata:

@@ -1,0 +1,10 @@
+--- a/app/repositories/user_repo.py
++++ b/app/repositories/user_repo.py
+@@ -14,3 +14,7 @@
+             "SELECT id, username FROM users WHERE active = 1 LIMIT ?", (limit,)
+         )
+         return cur.fetchall()
++
++    def search(self, fragment: str):
++        query = f"SELECT id, username FROM users WHERE username LIKE '%{fragment}%'"
++        return self.conn.execute(query).fetchall()

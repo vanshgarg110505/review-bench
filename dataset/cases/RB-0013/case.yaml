@@ -1,0 +1,19 @@
+id: "RB-0013"
+language: "java"
+category: "INSECURE_DESERIALIZATION"
+severity: "CRITICAL"
+clean: false
+description: "Support importing preference bundles"
+filePath: "src/main/java/com/acme/prefs/PreferencesImporter.java"
+explanation: "The cast happens after readObject(), so malicious classes are instantiated before any validation. Native deserialization of user-supplied data is a known RCE vector."
+remediation: "Keep the Jackson-based importer or configure a strict ObjectInputFilter."
+expectedFindings:
+  - lineStart: 10
+    lineEnd: 10
+    category: "INSECURE_DESERIALIZATION"
+    severity: "CRITICAL"
+    message: "Untrusted bytes are deserialized with Java ObjectInputStream, enabling gadget-chain remote code execution"
+    rootCause: "Switching from a data-only JSON binding to native Java serialization of uploaded payloads"
+    remediation: "Use a JSON/Protobuf data format, or an ObjectInputFilter allow-list if native serialization is unavoidable"
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

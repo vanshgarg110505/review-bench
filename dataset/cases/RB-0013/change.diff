@@ -1,0 +1,25 @@
+--- a/src/main/java/com/acme/prefs/PreferencesImporter.java
++++ b/src/main/java/com/acme/prefs/PreferencesImporter.java
+@@ -1,14 +1,15 @@
+ package com.acme.prefs;
+ 
+-import com.fasterxml.jackson.databind.ObjectMapper;
++import java.io.ByteArrayInputStream;
+ import java.io.IOException;
++import java.io.ObjectInputStream;
+ 
+ public class PreferencesImporter {
+-    private final ObjectMapper mapper = new ObjectMapper();
+-
+-    public Preferences load(byte[] payload) throws IOException {
+-        Preferences prefs = mapper.readValue(payload, Preferences.class);
+-        prefs.validate();
+-        return prefs;
++    public Preferences load(byte[] payload) throws IOException, ClassNotFoundException {
++        try (ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(payload))) {
++            Preferences prefs = (Preferences) in.readObject();
++            prefs.validate();
++            return prefs;
++        }
+     }
+ }

@@ -1,0 +1,19 @@
+id: "RB-0015"
+language: "python"
+category: "INSECURE_DESERIALIZATION"
+severity: "CRITICAL"
+clean: false
+description: "Switch session payload encoding to pickle"
+filePath: "app/sessions/store.py"
+explanation: "The token is user-controlled and unsigned. A crafted pickle executes code at load time."
+remediation: "Revert to JSON and add an HMAC signature."
+expectedFindings:
+  - lineStart: 12
+    lineEnd: 12
+    category: "INSECURE_DESERIALIZATION"
+    severity: "CRITICAL"
+    message: "pickle.loads on a client-supplied session token allows arbitrary code execution"
+    rootCause: "Session data coming from the client is deserialized with an unsafe, code-executing format"
+    remediation: "Keep JSON, or sign/encrypt the token and verify before decoding"
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

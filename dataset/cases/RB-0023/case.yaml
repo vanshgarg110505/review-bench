@@ -1,0 +1,19 @@
+id: "RB-0023"
+language: "typescript"
+category: "NULL_POINTER"
+severity: "MEDIUM"
+clean: false
+description: "Format user address on one line"
+filePath: "src/services/userFormatter.ts"
+explanation: "`address` is declared optional, so `!` silences the compiler but does not prevent the crash."
+remediation: "Handle the missing address explicitly."
+expectedFindings:
+  - lineStart: 13
+    lineEnd: 13
+    category: "NULL_POINTER"
+    severity: "MEDIUM"
+    message: "The non-null assertion on the optional address throws a TypeError at runtime for users without an address"
+    rootCause: "Optional chaining with a default was replaced by a non-null assertion on a field typed as optional"
+    remediation: "Use user.address?.city.toUpperCase() ?? 'UNKNOWN'"
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

@@ -1,0 +1,164 @@
+rules:
+  - id: rb.js.sql-string-building
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: SQL query is built with string concatenation or a template literal, which allows SQL injection. Use placeholders / parameterized queries.
+    pattern-either:
+      - pattern: $DB.query(`...${$X}...`)
+      - pattern: $DB.query(`...${$X}...`, ...)
+      - pattern: $DB.query("..." + $X)
+      - pattern: $DB.query("..." + $X + ...)
+      - pattern: $DB.execute(`...${$X}...`)
+      - pattern: $DB.execute("..." + $X)
+      - pattern: $DB.raw(`...${$X}...`)
+      - pattern: $DB.run(`...${$X}...`)
+      - pattern: $DB.all(`...${$X}...`, ...)
+      - pattern: $DB.get(`...${$X}...`, ...)
+    metadata:
+      reviewbench_category: SQL_INJECTION
+      reviewbench_severity: CRITICAL
+
+  - id: rb.js.insecure-deserialization
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Deserializing untrusted data with a library that revives arbitrary objects or evaluates code can lead to remote code execution. Use JSON.parse on validated input.
+    pattern-either:
+      - pattern: serialize.unserialize(...)
+      - pattern: $Y.load(...)
+      - pattern: eval($X)
+      - pattern: new Function($X)
+    metadata:
+      reviewbench_category: INSECURE_DESERIALIZATION
+      reviewbench_severity: CRITICAL
+
+  - id: rb.js.path-from-input-unchecked
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: A file path is built from a request-controlled value without normalizing it and verifying it stays inside the base directory, which allows path traversal ("../") to read arbitrary files.
+    patterns:
+      - pattern-either:
+          - pattern: fs.readFile(path.join($BASE, $REQ.$P.$X), ...)
+          - pattern: fs.readFileSync(path.join($BASE, $REQ.$P.$X), ...)
+          - pattern: fs.createReadStream(path.join($BASE, $REQ.$P.$X), ...)
+          - pattern: res.sendFile(path.join($BASE, $REQ.$P.$X))
+          - pattern: fs.readFile($BASE + $REQ.$P.$X, ...)
+          - pattern: fs.readFileSync($BASE + $REQ.$P.$X, ...)
+      - pattern-not-inside: |
+          function $F(...) { ... if (<... $Z.startsWith(...) ...>) { ... } ... }
+      - pattern-not-inside: |
+          $F = (...) => { ... if (<... $Z.startsWith(...) ...>) { ... } ... }
+    metadata:
+      reviewbench_category: INSECURE_INPUT_VALIDATION
+      reviewbench_severity: HIGH
+
+  - id: rb.js.empty-catch
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: The exception is caught and silently swallowed. Failures are hidden, so the program continues in an unknown state. Handle, log or rethrow it.
+    pattern: |
+      try { ... } catch ($E) { }
+    metadata:
+      reviewbench_category: EXCEPTION_HANDLING
+      reviewbench_severity: MEDIUM
+
+  - id: rb.js.logging-sensitive-value
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: A password, token, secret or other credential-like value is written to the log. Logs are widely readable and long-lived. Mask or omit the value.
+    patterns:
+      - pattern-either:
+          - pattern: console.log(..., $X, ...)
+          - pattern: console.info(..., $X, ...)
+          - pattern: console.debug(..., $X, ...)
+          - pattern: console.error(..., $X, ...)
+          - pattern: $LOG.info(..., $X, ...)
+          - pattern: $LOG.debug(..., $X, ...)
+          - pattern: $LOG.warn(..., $X, ...)
+          - pattern: $LOG.error(..., $X, ...)
+          - pattern: console.log(`...${$X}...`)
+          - pattern: $LOG.info(`...${$X}...`)
+      - metavariable-regex:
+          metavariable: $X
+          regex: (?is)^(?!\s*["'])(?!.*(mask|redact|hash|sanitiz|obfuscat|digest)).*(password|passwd|secret|token|apikey|api_key|credential|ssn|cardnumber|cvv).*$
+    metadata:
+      reviewbench_category: SENSITIVE_LOGGING
+      reviewbench_severity: HIGH
+
+  - id: rb.js.module-level-collection-grows
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Entries are added to a module-level Map, Set, array or object that is never evicted or cleared. It grows for the lifetime of the process and eventually exhausts memory. Bound it (LRU, expiry) or delete entries.
+    patterns:
+      - pattern-either:
+          - pattern: $C.set(...)
+          - pattern: $C.add(...)
+          - pattern: $C.push(...)
+      - pattern-either:
+          - pattern-inside: |
+              const $C = new $T(...);
+              ...
+          - pattern-inside: |
+              const $C = [];
+              ...
+      - pattern-not-inside: |
+          const $C = new $T(...);
+          ...
+          <... $C.delete(...) ...>
+      - pattern-not-inside: |
+          const $C = new $T(...);
+          ...
+          <... $C.clear() ...>
+      - pattern-not-inside: |
+          const $C = [];
+          ...
+          <... $C.shift() ...>
+      - pattern-not-inside: |
+          const $C = [];
+          ...
+          <... $C.splice(...) ...>
+    metadata:
+      reviewbench_category: MEMORY_LEAK
+      reviewbench_severity: HIGH
+
+  - id: rb.js.await-inside-loop-for-independent-calls
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: A network or database call is awaited one at a time inside a loop, so total latency is the sum of every call. If the calls are independent, run them concurrently with Promise.all or batch them into one request.
+    patterns:
+      - pattern-inside: |
+          for (...) { ... }
+      - pattern-either:
+          - pattern: await $DB.query(...)
+          - pattern: await $DB.findOne(...)
+          - pattern: await $DB.findById(...)
+          - pattern: await fetch(...)
+          - pattern: await $C.get(...)
+    metadata:
+      reviewbench_category: PERFORMANCE
+      reviewbench_severity: MEDIUM
+
+  - id: rb.js.read-await-write-on-shared-state
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Shared state is read, then an await yields to other requests, then the stale value is written back. Concurrent requests interleave at the await and lose updates. Do the read-modify-write without an await in between, or serialize access.
+    pattern: |
+      $V = $S.$F;
+      ...
+      await $X;
+      ...
+      $S.$F = $W;
+    metadata:
+      reviewbench_category: RACE_CONDITION
+      reviewbench_severity: HIGH
+
+  - id: rb.js.property-access-on-find-result
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: The result of Array.find, which is undefined when nothing matches, is dereferenced immediately without a check. This throws a TypeError for missing items. Check the result or use optional chaining.
+    patterns:
+      - pattern-either:
+          - pattern: $A.find(...).$P
+      - pattern-not: $A.find(...)?.$P
+    metadata:
+      reviewbench_category: NULL_POINTER
+      reviewbench_severity: MEDIUM

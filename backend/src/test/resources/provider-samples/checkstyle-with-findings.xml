@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="14.5.0">
+<file name="/src/src/main/java/com/acme/payments/PaymentService.java">
+<error line="22" column="11" severity="warning" message="Catching &apos;Exception&apos; is not allowed." source="com.puppycrawl.tools.checkstyle.checks.coding.IllegalCatchCheck"/>
+</file>
+</checkstyle>

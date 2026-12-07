@@ -1,0 +1,86 @@
+spring:
+  data:
+    web:
+      pageable:
+        default-page-size: 20
+        max-page-size: 100
+  application:
+    name: reviewbench
+  datasource:
+    url: ${REVIEWBENCH_DB_URL:jdbc:postgresql://localhost:5432/reviewbench}
+    username: ${REVIEWBENCH_DB_USER:reviewbench}
+    password: ${REVIEWBENCH_DB_PASSWORD:reviewbench}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 1MB
+      max-request-size: 1MB
+
+server:
+  port: ${REVIEWBENCH_PORT:8080}
+  tomcat:
+    max-http-form-post-size: 1MB
+    max-swallow-size: 2MB
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+reviewbench:
+  dataset-path: ${REVIEWBENCH_DATASET_PATH:../dataset}
+  workspace-path: ${REVIEWBENCH_WORKSPACE_PATH:./workspace}
+  # Required for mutating endpoints (X-API-Key header). If unset, all mutating endpoints are disabled.
+  api-key: ${REVIEWBENCH_API_KEY:}
+  # Base64 32-byte key used to encrypt stored provider credentials (AES-GCM). Unset => credential storage disabled.
+  secret-key: ${REVIEWBENCH_SECRET_KEY:}
+  # Decrypt-only old key used during rotation; remove after POST /api/v1/settings/rotate-credentials reports nothing left.
+  secret-key-previous: ${REVIEWBENCH_SECRET_KEY_PREVIOUS:}
+  cors-allowed-origins: ${REVIEWBENCH_CORS_ORIGINS:http://localhost:5173}
+  rate-limit-per-minute: ${REVIEWBENCH_RATE_LIMIT:60}
+  execution:
+    max-parallelism: 8
+    default-timeout-seconds: 60
+    max-timeout-seconds: 600
+  static-analysis:
+    enabled: ${REVIEWBENCH_STATIC_ENABLED:true}
+    docker-binary: ${REVIEWBENCH_DOCKER_BINARY:docker}
+    image: ${REVIEWBENCH_SEMGREP_IMAGE:reviewbench/semgrep:1}
+    rules-path: ${REVIEWBENCH_RULES_PATH:../providers/semgrep-rules}
+    timeout-seconds: 60
+    memory: 512m
+    cpus: "1"
+  java-tools:
+    checkstyle-enabled: ${REVIEWBENCH_CHECKSTYLE_ENABLED:false}
+    checkstyle-image: ${REVIEWBENCH_CHECKSTYLE_IMAGE:reviewbench/checkstyle:1}
+    spotbugs-enabled: ${REVIEWBENCH_SPOTBUGS_ENABLED:false}
+    spotbugs-image: ${REVIEWBENCH_SPOTBUGS_IMAGE:reviewbench/spotbugs:1}
+    timeout-seconds: 120
+    memory: 512m
+    cpus: "1"
+  mock:
+    enabled: true
+    seed: 42
+  # Optional OpenAI-compatible provider (OpenAI, Azure-style gateways, Ollama, vLLM, ...). Off unless base-url is set.
+  # The API key is NOT configured here: use REVIEWBENCH_PROVIDER_<NAME>_API_KEY or the encrypted Settings store.
+  llm:
+    name: ${REVIEWBENCH_LLM_NAME:llm-openai-compatible}
+    base-url: ${REVIEWBENCH_LLM_BASE_URL:}
+    model: ${REVIEWBENCH_LLM_MODEL:}
+    require-key: ${REVIEWBENCH_LLM_REQUIRE_KEY:true}
+    json-mode: ${REVIEWBENCH_LLM_JSON_MODE:true}
+    timeout-seconds: ${REVIEWBENCH_LLM_TIMEOUT_SECONDS:120}
+    max-code-chars: ${REVIEWBENCH_LLM_MAX_CODE_CHARS:60000}
+    price-in-per1k: ${REVIEWBENCH_LLM_PRICE_IN_PER_1K:}
+    price-out-per1k: ${REVIEWBENCH_LLM_PRICE_OUT_PER_1K:}

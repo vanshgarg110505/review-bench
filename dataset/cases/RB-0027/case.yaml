@@ -1,0 +1,19 @@
+id: "RB-0027"
+language: "go"
+category: "EXCEPTION_HANDLING"
+severity: "MEDIUM"
+clean: false
+description: "Ignore errors while archiving old orders"
+filePath: "internal/orders/archive.go"
+explanation: "A database failure leads to a nil pointer panic instead of a returned error."
+remediation: "Restore error checks."
+expectedFindings:
+  - lineStart: 8
+    lineEnd: 8
+    category: "EXCEPTION_HANDLING"
+    severity: "MEDIUM"
+    message: "The error from Exec is discarded; on failure res is nil and the next call panics, and callers never learn the archive failed"
+    rootCause: "Error handling replaced with blank identifiers"
+    remediation: "Check and wrap err from Exec and RowsAffected as before"
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

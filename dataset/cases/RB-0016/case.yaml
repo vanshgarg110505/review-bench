@@ -1,0 +1,19 @@
+id: "RB-0016"
+language: "python"
+category: "RESOURCE_LEAK"
+severity: "LOW"
+clean: false
+description: "Read settings file without context manager"
+filePath: "app/util/config_reader.py"
+explanation: "Exceptions raised before handle.close() leak the descriptor until garbage collection."
+remediation: "Restore the with block."
+expectedFindings:
+  - lineStart: 6
+    lineEnd: 6
+    category: "RESOURCE_LEAK"
+    severity: "LOW"
+    message: "The file is closed only on the success path; json.load or the ValueError leaves the handle open"
+    rootCause: "with-statement removed in favor of an explicit close() that is skipped on exceptions"
+    remediation: "Use a with-statement or try/finally"
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

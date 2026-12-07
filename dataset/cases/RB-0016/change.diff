@@ -1,0 +1,14 @@
+--- a/app/util/config_reader.py
++++ b/app/util/config_reader.py
+@@ -3,8 +3,9 @@
+ 
+ 
+ def read_settings(path: Path) -> dict:
+-    with path.open("r", encoding="utf-8") as handle:
+-        data = json.load(handle)
++    handle = path.open("r", encoding="utf-8")
++    data = json.load(handle)
+     if "version" not in data:
+         raise ValueError("settings file has no version")
++    handle.close()
+     return data

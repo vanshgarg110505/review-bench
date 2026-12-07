@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<BugCollection version="4.10.5" sequence="0" timestamp="0" analysisTimestamp="0" release="">
+  <Project projectName="">
+    <Jar>/tmp/rb.XXXXXX/classes</Jar>
+    <SrcDir>/src/src/main/java/com/acme/orders</SrcDir>
+    <Plugin id="com.h3xstream.findsecbugs" enabled="true"/>
+  </Project>
+  <BugInstance type="EI_EXPOSE_REP2" priority="2" rank="18" abbrev="EI2" category="MALICIOUS_CODE" instanceHash="cd51c669ce9923ed977cfeebc3d41a03" instanceOccurrenceNum="0" instanceOccurrenceMax="0" cweid="374">
+    <ShortMessage>May expose internal representation by incorporating reference to mutable object</ShortMessage>
+    <LongMessage>new com.acme.orders.OrderSearchDao(DataSource) may expose internal representation by storing an externally mutable object into OrderSearchDao.dataSource</LongMessage>
+    <Class classname="com.acme.orders.OrderSearchDao" primary="true">
+      <SourceLine classname="com.acme.orders.OrderSearchDao" start="14" end="31" sourcefile="OrderSearchDao.java" sourcepath="com/acme/orders/OrderSearchDao.java">
+        <Message>At OrderSearchDao.java:[lines 14-31]</Message>
+      </SourceLine>
+      <Message>In class com.acme.orders.OrderSearchDao</Message>
+    </Class>
+    <Method classname="com.acme.orders.OrderSearchDao" name="&lt;init&gt;" signature="(Ljavax/sql/DataSource;)V" isStatic="false" primary="true">
+      <SourceLine classname="com.acme.orders.OrderSearchDao" start="14" end="16" startBytecode="0" endBytecode="69" sourcefile="OrderSearchDao.java" sourcepath="com/acme/orders/OrderSearchDao.java"/>
+      <Message>In method new com.acme.orders.OrderSearchDao(DataSource)</Message>
+    </Method>
+    <Field classname="com.acme.orders.OrderSearchDao" name="dataSource" signature="Ljavax/sql/DataSource;" isStatic="false" primary="true">
+      <SourceLine classname="com.acme.orders.OrderSearchDao" sourcefile="OrderSearchDao.java" sourcepath="com/acme/orders/OrderSearchDao.java">
+        <Message>In OrderSearchDao.java</Message>
+      </SourceLine>
+      <Message>Field com.acme.orders.OrderSearchDao.dataSource</Message>
+    </Field>
+    <LocalVariable name="dataSource" register="1" pc="6" role="LOCAL_VARIABLE_NAMED">
+      <Message>Local variable named dataSource</Message>
+    </LocalVariable>
+    <SourceLine classname="com.acme.orders.OrderSearchDao" primary="true" start="15" end="15" startBytecode="6" endBytecode="6" sourcefile="OrderSearchDao.java" sourcepath="com/acme/orders/OrderSearchDao.java">
+      <Message>At OrderSearchDao.java:[line 15]</Message>
+    </SourceLine>
+  </BugInstance>
+  <BugInstance type="SQL_INJECTION_JDBC" priority="2" rank="12" abbrev="SECSQLIJDBC" category="SECURITY" instanceHash="62ad179d33c41e5146d446edfc7f8590" instanceOccurrenceNum="0" instanceOccurrenceMax="0" cweid="89">
+    <ShortMessage>Potential JDBC Injection</ShortMessage>
+    <LongMessage>This use of java/sql/Connection.prepareStatement(Ljava/lang/String;)Ljava/sql/PreparedStatement; can be vulnerable to SQL injection (with JDBC)</LongMessage>
+    <Class classname="com.acme.orders.OrderSearchDao" primary="true">
+      <SourceLine classname="com.acme.orders.OrderSearchDao" start="14" end="31" sourcefile="OrderSearchDao.java" sourcepath="com/acme/orders/OrderSearchDao.java">
+        <Message>At OrderSearchDao.java:[lines 14-31]</Message>
+      </SourceLine>
+      <Message>In class com.acme.orders.OrderSearchDao</Message>
+    </Class>
+    <Method classname="com.acme.orders.OrderSearchDao" name="findOrderNumbers" signature="(Ljava/lang/String;Ljava/lang/String;)Ljava/util/List;" isStatic="false" primary="true">
+      <SourceLine classname="com.acme.orders.OrderSearchDao" start="19" end="31" startBytecode="0" endBytecode="618" sourcefile="OrderSearchDao.java" sourcepath="com/acme/orders/OrderSearchDao.java"/>
+      <Message>In method com.acme.orders.OrderSearchDao.findOrderNumbers(String, String)</Message>
+    </Method>
+    <SourceLine classname="com.acme.orders.OrderSearchDao" primary="true" start="23" end="23" startBytecode="30" endBytecode="30" sourcefile="OrderSearchDao.java" sourcepath="com/acme/orders/OrderSearchDao.java">
+      <Message>At OrderSearchDao.java:[line 23]</Message>
+    </SourceLine>
+    <String value="java/sql/Connection.prepareStatement(Ljava/lang/String;)Ljava/sql/PreparedStatement;" role="Sink method">
+      <Message>Sink method java/sql/Connection.prepareStatement(Ljava/lang/String;)Ljava/sql/PreparedStatement;</Message>
+    </String>
+    <String value="0" role="Sink parameter">
+      <Message>Sink parameter 0</Message>
+    </String>
+  </BugInstance>
+  <BugInstance type="SQL_PREPARED_STATEMENT_GENERATED_FROM_NONCONSTANT_STRING" priority="1" rank="10" abbrev="SQL" category="SECURITY" instanceHash="3332fd5ccef55ef376443f5f5248334e" instanceOccurrenceNum="0" instanceOccurrenceMax="0" cweid="89">
+    <ShortMessage>A prepared statement is generated from a nonconstant String</ShortMessage>
+    <LongMessage>A prepared statement is generated from a nonconstant String in com.acme.orders.OrderSearchDao.findOrderNumbers(String, String)</LongMessage>
+    <Class classname="com.acme.orders.OrderSearchDao" primary="true">
+      <SourceLine classname="com.acme.orders.OrderSearchDao" start="14" end="31" sourcefile="OrderSearchDao.java" sourcepath="com/acme/orders/OrderSearchDao.java">
+        <Message>At OrderSearchDao.java:[lines 14-31]</Message>
+      </SourceLine>
+      <Message>In class com.acme.orders.OrderSearchDao</Message>
+    </Class>
+    <Method classname="com.acme.orders.OrderSearchDao" name="findOrderNumbers" signature="(Ljava/lang/String;Ljava/lang/String;)Ljava/util/List;" isStatic="false" primary="true">
+      <SourceLine classname="com.acme.orders.OrderSearchDao" start="19" end="31" startBytecode="0" endBytecode="84" sourcefile="OrderSearchDao.java" sourcepath="com/acme/orders/OrderSearchDao.java"/>
+      <Message>In method com.acme.orders.OrderSearchDao.findOrderNumbers(String, String)</Message>
+    </Method>
+    <SourceLine classname="com.acme.orders.OrderSearchDao" primary="true" start="23" end="23" startBytecode="30" endBytecode="30" sourcefile="OrderSearchDao.java" sourcepath="com/acme/orders/OrderSearchDao.java">
+      <Message>At OrderSearchDao.java:[line 23]</Message>
+    </SourceLine>
+  </BugInstance>
+  <BugCategory category="MALICIOUS_CODE">
+    <Description>Malicious code vulnerability</Description>
+  </BugCategory>
+  <BugCategory category="SECURITY">
+    <Description>Security</Description>
+  </BugCategory>
+  <BugPattern type="SQL_INJECTION_JDBC" abbrev="SECSQLIJDBC" category="SECURITY" cweid="89">
+    <ShortDescription>Potential JDBC Injection</ShortDescription>
+    <Details><![CDATA[
+            
+<p>
+The input values included in SQL queries need to be passed in safely.
+Bind variables in prepared statements can be used to easily mitigate the risk of SQL injection.
+</p>
+
+<p>
+    <b>Vulnerable Code:</b><br/>
+    <pre>Connection conn = [...];
+Statement stmt = con.createStatement();
+ResultSet rs = stmt.executeQuery("update COFFEES set SALES = "+nbSales+" where COF_NAME = '"+coffeeName+"'");</pre>
+</p>
+<p>
+    <b>Solution:</b><br/>
+    <pre>Connection conn = [...];
+conn.prepareStatement("update COFFEES set SALES = ? where COF_NAME = ?");
+updateSales.setInt(1, nbSales);
+updateSales.setString(2, coffeeName);</pre>
+</p>
+<br/>
+
+<b>References (JDBC)</b><br/>
+<a href="https://docs.oracle.com/javase/tutorial/jdbc/basics/prepared.html">Oracle Documentation: The Java Tutorials &gt; Prepared Statements</a><br/>
+<b>References (SQL injection)</b><br/>
+<a href="http://projects.webappsec.org/w/page/13246963/SQL%20Injection">WASC-19: SQL Injection</a><br/>
+<a href="https://capec.mitre.org/data/definitions/66.html">CAPEC-66: SQL Injection</a><br/>
+<a href="https://cwe.mitre.org/data/definitions/89.html">CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')</a><br/>
+<a href="https://www.owasp.org/index.php/Top_10_2013-A1-Injection">OWASP: Top 10 2013-A1-Injection</a><br/>
+<a href="https://www.owasp.org/index.php/SQL_Injection_Prevention_Cheat_Sheet">OWASP: SQL Injection Prevention Cheat Sheet</a><br/>
+<a href="https://www.owasp.org/index.php/Query_Parameterization_Cheat_Sheet">OWASP: Query Parameterization Cheat Sheet</a><br/>
+</p>
+
+        ]]></Details>
+  </BugPattern>
+  <BugPattern type="EI_EXPOSE_REP2" abbrev="EI2" category="MALICIOUS_CODE" cweid="374">
+    <ShortDescription>May expose internal representation by incorporating reference to mutable object</ShortDescription>
+    <Details><![CDATA[
+
+  <p> This code stores a reference to an externally mutable object into the
+  internal representation of the object.&nbsp;
+   If instances
+   are accessed by untrusted code, and unchecked changes to
+   the mutable object would compromise security or other
+   important properties, you will need to do something different.
+  Storing a copy of the object is better approach in many situations.</p>
+  <p>See <a href="https://cwe.mitre.org/data/definitions/374.html">CWE-374: Passing Mutable Objects to an Untrusted Method</a>.
+</p>
+
+    ]]></Details>
+  </BugPattern>
+  <BugPattern type="SQL_PREPARED_STATEMENT_GENERATED_FROM_NONCONSTANT_STRING" abbrev="SQL" category="SECURITY" cweid="89">
+    <ShortDescription>A prepared statement is generated from a nonconstant String</ShortDescription>
+    <Details><![CDATA[
+
+  <p>The code creates an SQL prepared statement from a nonconstant String.
+If unchecked, tainted data from a user is used in building this String, SQL injection could
+be used to make the prepared statement do something unexpected and undesirable.
+</p>
+<p>See <a href="https://cwe.mitre.org/data/definitions/89.html">CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')</a>.
+</p>
+
+    ]]></Details>
+  </BugPattern>
+  <BugCode abbrev="SECSQLIJDBC">
+    <Description>SQL Injection (JDBC)</Description>
+  </BugCode>
+  <BugCode abbrev="EI2">
+    <Description>Storing reference to mutable object</Description>
+  </BugCode>
+  <BugCode abbrev="SQL">
+    <Description>Potential SQL Problem</Description>
+  </BugCode>
+  <Errors errors="0" missingClasses="0"></Errors>
+  <FindBugsSummary timestamp="Thu, 3 Dec 2026 07:27:16 +0000" total_classes="1" referenced_classes="27" total_bugs="3" total_size="18" num_packages="1" java_version="21.0.13.1" vm_version="21.0.13.1+2-LTS" cpu_seconds="6.94" clock_seconds="6.92" peak_mbytes="76.27" alloc_mbytes="290.00" gc_seconds="0.46" priority_2="2" priority_1="1">
+    <FileStats path="com/acme/orders/OrderSearchDao.java" bugCount="3" size="18" bugHash="25b94684f9390cc6307e04efce49003c"/>
+    <PackageStats package="com.acme.orders" total_bugs="3" total_types="1" total_size="18" priority_2="2" priority_1="1">
+      <ClassStats class="com.acme.orders.OrderSearchDao" sourceFile="OrderSearchDao.java" interface="false" size="18" bugs="3" priority_2="2" priority_1="1"/>
+    </PackageStats>
+    <FindBugsProfile>
+      <ClassProfile name="edu.umd.cs.findbugs.classfile.engine.ClassInfoAnalysisEngine" totalMilliseconds="1213" invocations="531" avgMicrosecondsPerInvocation="2285" maxMicrosecondsPerInvocation="83126" standardDeviationMicrosecondsPerInvocation="9988"/>
+      <ClassProfile name="edu.umd.cs.findbugs.detect.FieldItemSummary" totalMilliseconds="538" invocations="27" avgMicrosecondsPerInvocation="19928" maxMicrosecondsPerInvocation="167502" standardDeviationMicrosecondsPerInvocation="40673"/>
+      <ClassProfile name="edu.umd.cs.findbugs.classfile.engine.bcel.JavaClassAnalysisEngine" totalMilliseconds="268" invocations="69" avgMicrosecondsPerInvocation="3888" maxMicrosecondsPerInvocation="84109" standardDeviationMicrosecondsPerInvocation="14762"/>
+      <ClassProfile name="edu.umd.cs.findbugs.classfile.engine.ClassDataAnalysisEngine" totalMilliseconds="266" invocations="533" avgMicrosecondsPerInvocation="499" maxMicrosecondsPerInvocation="61741" standardDeviationMicrosecondsPerInvocation="4329"/>
+      <ClassProfile name="edu.umd.cs.findbugs.OpcodeStack$JumpInfoFactory" totalMilliseconds="232" invocations="123" avgMicrosecondsPerInvocation="1888" maxMicrosecondsPerInvocation="134381" standardDeviationMicrosecondsPerInvocation="12040"/>
+      <ClassProfile name="edu.umd.cs.findbugs.detect.BuildStringPassthruGraph" totalMilliseconds="164" invocations="27" avgMicrosecondsPerInvocation="6080" maxMicrosecondsPerInvocation="69147" standardDeviationMicrosecondsPerInvocation="17318"/>
+      <ClassProfile name="edu.umd.cs.findbugs.detect.FindNoSideEffectMethods" totalMilliseconds="158" invocations="27" avgMicrosecondsPerInvocation="5854" maxMicrosecondsPerInvocation="67562" standardDeviationMicrosecondsPerInvocation="12742"/>
+      <ClassProfile name="edu.umd.cs.findbugs.detect.ReflectiveClasses" totalMilliseconds="153" invocations="27" avgMicrosecondsPerInvocation="5688" maxMicrosecondsPerInvocation="68247" standardDeviationMicrosecondsPerInvocation="17555"/>
+      <ClassProfile name="edu.umd.cs.findbugs.util.TopologicalSort" totalMilliseconds="119" invocations="489" avgMicrosecondsPerInvocation="243" maxMicrosecondsPerInvocation="65492" standardDeviationMicrosecondsPerInvocation="2961"/>
+      <ClassProfile name="com.h3xstream.findsecbugs.taintanalysis.TaintDataflowEngine" totalMilliseconds="107" invocations="2" avgMicrosecondsPerInvocation="53826" maxMicrosecondsPerInvocation="107285" standardDeviationMicrosecondsPerInvocation="53459"/>
+      <ClassProfile name="edu.umd.cs.findbugs.detect.BuildObligationPolicyDatabase" totalMilliseconds="104" invocations="27" avgMicrosecondsPerInvocation="3884" maxMicrosecondsPerInvocation="75602" standardDeviationMicrosecondsPerInvocation="14202"/>
+      <ClassProfile name="edu.umd.cs.findbugs.detect.NoteDirectlyRelevantTypeQualifiers" totalMilliseconds="98" invocations="27" avgMicrosecondsPerInvocation="3638" maxMicrosecondsPerInvocation="58917" standardDeviationMicrosecondsPerInvocation="11000"/>
+      <ClassProfile name="edu.umd.cs.findbugs.classfile.engine.bcel.MethodGenFactory" totalMilliseconds="87" invocations="2" avgMicrosecondsPerInvocation="43955" maxMicrosecondsPerInvocation="86287" standardDeviationMicrosecondsPerInvocation="42332"/>
+      <ClassProfile name="edu.umd.cs.findbugs.detect.BuildAccessMethodsDatabase" totalMilliseconds="78" invocations="27" avgMicrosecondsPerInvocation="2891" maxMicrosecondsPerInvocation="61694" standardDeviationMicrosecondsPerInvocation="11558"/>
+    </FindBugsProfile>
+  </FindBugsSummary>
+  <ClassFeatures></ClassFeatures>
+  <History></History>
+</BugCollection>

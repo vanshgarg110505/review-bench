@@ -1,0 +1,19 @@
+id: "RB-0007"
+language: "java"
+category: "EXCEPTION_HANDLING"
+severity: "HIGH"
+clean: false
+description: "Return boolean from charge instead of throwing"
+filePath: "src/main/java/com/acme/payments/PaymentService.java"
+explanation: "All failures, including database errors after the customer was charged, are reduced to 'false' with no log entry, making reconciliation impossible."
+remediation: "Narrow the catch, log with the cause, and handle post-charge persistence failures separately."
+expectedFindings:
+  - lineStart: 22
+    lineEnd: 22
+    category: "EXCEPTION_HANDLING"
+    severity: "HIGH"
+    message: "Catching Exception and returning false swallows the error without logging; a failure in markPaid after a successful charge is indistinguishable from a declined card"
+    rootCause: "Overly broad catch hides the failure cause and loses the logging and typed exception of the previous version"
+    remediation: "Catch GatewayException specifically, log it, and let persistence errors propagate or be compensated"
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

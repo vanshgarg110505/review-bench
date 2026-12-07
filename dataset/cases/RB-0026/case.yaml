@@ -1,0 +1,19 @@
+id: "RB-0026"
+language: "go"
+category: "RESOURCE_LEAK"
+severity: "MEDIUM"
+clean: false
+description: "Return early on non-OK status"
+filePath: "internal/client/fetch.go"
+explanation: "Every non-200 response leaves the body open, exhausting the HTTP connection pool over time."
+remediation: "Move the defer back above the status check."
+expectedFindings:
+  - lineStart: 17
+    lineEnd: 17
+    category: "RESOURCE_LEAK"
+    severity: "MEDIUM"
+    message: "The response body is not closed when the status is not 200 because the deferred Close is registered after the early return, leaking the connection"
+    rootCause: "defer moved below the status check"
+    remediation: "Register defer resp.Body.Close() immediately after the error check"
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

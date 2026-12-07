@@ -1,0 +1,252 @@
+rules:
+  - id: rb.python.sql-string-building
+    languages: [python]
+    severity: ERROR
+    message: SQL query is built with string formatting or concatenation, which allows SQL injection. Use parameterized queries with placeholders.
+    pattern-either:
+      - pattern: $C.execute(f"...{$X}...")
+      - pattern: $C.execute("..." % $X)
+      - pattern: $C.execute("...".format(...))
+      - pattern: $C.execute("..." + $X)
+      - pattern: $C.execute("..." + $X + ...)
+      - pattern: $C.executemany(f"...{$X}...", ...)
+      - pattern: |
+          $Q = f"...{$X}..."
+          ...
+          $C.execute($Q)
+      - pattern: |
+          $Q = "..." + $X
+          ...
+          $C.execute($Q)
+      - pattern: |
+          $Q = "...".format(...)
+          ...
+          $C.execute($Q)
+    metadata:
+      reviewbench_category: SQL_INJECTION
+      reviewbench_severity: CRITICAL
+
+  - id: rb.python.insecure-deserialization
+    languages: [python]
+    severity: ERROR
+    message: Deserializing untrusted data with pickle, marshal or an unsafe YAML loader can execute arbitrary code. Use JSON or yaml.safe_load.
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+      - pattern: cPickle.loads(...)
+      - pattern: marshal.loads(...)
+      - pattern: yaml.load(...)
+      - pattern: yaml.unsafe_load(...)
+    metadata:
+      reviewbench_category: INSECURE_DESERIALIZATION
+      reviewbench_severity: CRITICAL
+
+  - id: rb.python.file-opened-without-context-manager
+    languages: [python]
+    severity: WARNING
+    message: A file or connection is opened without a context manager and is not closed in this function. It leaks on every call, and certainly when an exception is raised. Use a with statement.
+    patterns:
+      - pattern-either:
+          - pattern: $F = open(...)
+          - pattern: $F = sqlite3.connect(...)
+          - pattern: $F = socket.socket(...)
+          - pattern: $F = urllib.request.urlopen(...)
+      - pattern-not-inside: |
+          with ... as $F2:
+              ...
+      - pattern-not-inside: |
+          def $M(...):
+              ...
+              $F.close()
+              ...
+      - pattern-not-inside: |
+          def $M(...):
+              ...
+              return $F
+              ...
+      - pattern-not-inside: |
+          def $M(...):
+              ...
+              self.$A = $F
+              ...
+    metadata:
+      reviewbench_category: RESOURCE_LEAK
+      reviewbench_severity: MEDIUM
+
+  - id: rb.python.bare-except-swallowed
+    languages: [python]
+    severity: WARNING
+    message: The exception is caught and silently ignored (pass). Failures are hidden, so the program continues in an unknown state. Handle, log or re-raise it.
+    pattern-either:
+      - pattern: |
+          try:
+              ...
+          except:
+              pass
+      - pattern: |
+          try:
+              ...
+          except $E:
+              pass
+      - pattern: |
+          try:
+              ...
+          except $E as $V:
+              pass
+    metadata:
+      reviewbench_category: EXCEPTION_HANDLING
+      reviewbench_severity: MEDIUM
+
+  - id: rb.python.logging-sensitive-value
+    languages: [python]
+    severity: ERROR
+    message: A password, token, secret or other credential-like value is written to the log. Logs are widely readable and long-lived. Mask or omit the value.
+    patterns:
+      - pattern-either:
+          - pattern: $LOG.info(..., $X, ...)
+          - pattern: $LOG.debug(..., $X, ...)
+          - pattern: $LOG.warning(..., $X, ...)
+          - pattern: $LOG.error(..., $X, ...)
+          - pattern: logging.info(..., $X, ...)
+          - pattern: logging.debug(..., $X, ...)
+          - pattern: print(..., $X, ...)
+          - pattern: $LOG.info(f"...{$X}...")
+          - pattern: $LOG.debug(f"...{$X}...")
+          - pattern: $LOG.warning(f"...{$X}...")
+          - pattern: $LOG.error(f"...{$X}...")
+          - pattern: print(f"...{$X}...")
+      - metavariable-regex:
+          metavariable: $X
+          regex: (?is)^(?!\s*["'])(?!.*(mask|redact|hash|sanitiz|obfuscat|digest)).*(password|passwd|secret|token|apikey|api_key|credential|ssn|card_?number|cvv).*$
+    metadata:
+      reviewbench_category: SENSITIVE_LOGGING
+      reviewbench_severity: HIGH
+
+  - id: rb.python.path-from-input-unchecked
+    languages: [python]
+    severity: ERROR
+    message: A file path is built from a value that is not normalized and checked against the base directory, which allows path traversal ("../") to escape the intended folder. Resolve the path and verify it stays inside the base directory.
+    patterns:
+      - pattern-either:
+          - pattern: open($BASE + $X, ...)
+          - pattern: open(os.path.join($BASE, $X), ...)
+          - pattern: ($BASEPATH / $X).read_text(...)
+          - pattern: ($BASEPATH / $X).read_bytes(...)
+          - pattern: ($BASEPATH / $X).open(...)
+          - pattern: send_file(os.path.join($BASE, $X))
+      - metavariable-regex:
+          metavariable: $X
+          regex: ^[a-zA-Z_][a-zA-Z0-9_.]*$
+      - pattern-not-inside: |
+          def $M(...):
+              ...
+              if <... $Z.startswith(...) ...>:
+                  ...
+              ...
+      - pattern-not-inside: |
+          def $M(...):
+              ...
+              if <... $Z.is_relative_to(...) ...>:
+                  ...
+              ...
+      - pattern-not-inside: |
+          def $M(...):
+              ...
+              secure_filename(...)
+              ...
+    metadata:
+      reviewbench_category: INSECURE_INPUT_VALIDATION
+      reviewbench_severity: HIGH
+
+  - id: rb.python.module-level-collection-grows
+    languages: [python]
+    severity: WARNING
+    message: Entries are added, inside a function, to a module-level collection (an UPPER_CASE global) that is never evicted or cleared in that function. It grows for the lifetime of the process and eventually exhausts memory. Bound it (LRU, expiry) or remove entries.
+    patterns:
+      - pattern-either:
+          - pattern: $C[$K] = $V
+          - pattern: $C.append(...)
+          - pattern: $C.setdefault(...)
+      - pattern-inside: |
+          def $M(...):
+              ...
+      - metavariable-regex:
+          metavariable: $C
+          regex: ^[A-Z][A-Z0-9_]*$
+      - pattern-not-inside: |
+          def $M(...):
+              ...
+              $C.pop(...)
+              ...
+      - pattern-not-inside: |
+          def $M(...):
+              ...
+              $C.clear()
+              ...
+      - pattern-not-inside: |
+          def $M(...):
+              ...
+              del $C[...]
+              ...
+      - pattern-not-inside: |
+          def $M(...):
+              ...
+              $C.popitem(...)
+              ...
+    metadata:
+      reviewbench_category: MEMORY_LEAK
+      reviewbench_severity: HIGH
+
+  - id: rb.python.query-inside-loop
+    languages: [python]
+    severity: WARNING
+    message: A database query is executed on every iteration of a loop (N+1 pattern). Latency grows linearly with the data size. Fetch the data with one batched query and look it up in memory.
+    patterns:
+      - pattern-inside: |
+          for $I in $COLL:
+              ...
+      - pattern-either:
+          - pattern: $C.execute(...)
+          - pattern: $S.query(...)
+          - pattern: $M.objects.get(...)
+          - pattern: $M.objects.filter(...)
+    metadata:
+      reviewbench_category: PERFORMANCE
+      reviewbench_severity: MEDIUM
+
+  - id: rb.python.shared-state-check-then-act
+    languages: [python]
+    severity: WARNING
+    message: A shared dictionary or counter is read and then updated in separate steps without a lock. Threads can interleave between the check and the write, so updates are lost or duplicated. Hold a lock around the whole read-modify-write.
+    patterns:
+      - pattern-either:
+          - pattern: |
+              if $K not in $D:
+                  ...
+                  $D[$K] = ...
+          - pattern: |
+              $V = $D[$K]
+              ...
+              $D[$K] = $W
+          - pattern: $SELF.$F += $X
+      - pattern-not-inside: |
+          with $LOCK:
+              ...
+      - pattern-not-inside: |
+          $LOCK.acquire()
+          ...
+    metadata:
+      reviewbench_category: RACE_CONDITION
+      reviewbench_severity: HIGH
+
+  - id: rb.python.subscript-or-attr-on-optional-get
+    languages: [python]
+    severity: WARNING
+    message: The result of dict.get (which returns None for a missing key) is used directly without a None check. This raises TypeError or AttributeError for absent keys. Check for None or provide a default.
+    patterns:
+      - pattern-either:
+          - pattern: $D.get($K).$ATTR
+          - pattern: $D.get($K)[...]
+    metadata:
+      reviewbench_category: NULL_POINTER
+      reviewbench_severity: MEDIUM

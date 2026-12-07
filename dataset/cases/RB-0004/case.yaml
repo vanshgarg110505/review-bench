@@ -1,0 +1,19 @@
+id: "RB-0004"
+language: "java"
+category: "INSECURE_INPUT_VALIDATION"
+severity: "HIGH"
+clean: false
+description: "Store attachments in per-tenant folders"
+filePath: "src/main/java/com/acme/files/AttachmentService.java"
+explanation: "The new tenant parameter is concatenated into the filesystem path without the checks applied to fileName, enabling reads of arbitrary files."
+remediation: "Normalise the resolved path and assert it remains under baseDir; restrict tenant to an allow-list or strict pattern."
+expectedFindings:
+  - lineStart: 18
+    lineEnd: 18
+    category: "INSECURE_INPUT_VALIDATION"
+    severity: "HIGH"
+    message: "The tenant argument is not validated, so values such as ../ allow path traversal outside the base directory"
+    rootCause: "Validation was kept for fileName only; the new tenant path segment is used unchecked"
+    remediation: "Validate tenant like fileName, or resolve and verify the normalised path startsWith(baseDir)"
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

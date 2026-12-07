@@ -1,0 +1,19 @@
+id: "RB-0003"
+language: "java"
+category: "BROKEN_AUTHORIZATION"
+severity: "HIGH"
+clean: false
+description: "Add endpoint to rename a document"
+filePath: "src/main/java/com/acme/docs/web/DocumentController.java"
+explanation: "Any authenticated user can rename any document by id, because the owner comparison done in get() is absent from rename()."
+remediation: "Inject Authentication, enforce ownership before mutation, or centralise the check in the service layer."
+expectedFindings:
+  - lineStart: 35
+    lineEnd: 35
+    category: "BROKEN_AUTHORIZATION"
+    severity: "HIGH"
+    message: "The rename endpoint modifies a document without verifying that the caller owns it (missing authorization check)"
+    rootCause: "The ownership check performed by the GET endpoint was not applied to the new mutating endpoint"
+    remediation: "Compare doc.getOwner() with the authenticated principal and return 403 when they differ"
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

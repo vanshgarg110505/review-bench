@@ -1,0 +1,19 @@
+id: "RB-0021"
+language: "javascript"
+category: "RACE_CONDITION"
+severity: "MEDIUM"
+clean: false
+description: "Move wallet debit to read-modify-write helper"
+filePath: "src/services/wallet.js"
+explanation: "Two simultaneous requests can read the same balance and each write balance - amount, losing one debit."
+remediation: "Restore the atomic UPDATE with a balance guard."
+expectedFindings:
+  - lineStart: 4
+    lineEnd: 4
+    category: "RACE_CONDITION"
+    severity: "MEDIUM"
+    message: "Read-then-write without a transaction or row lock lets concurrent debits both pass the balance check and overdraw the wallet (lost update)"
+    rootCause: "The atomic conditional UPDATE was replaced by separate SELECT and UPDATE statements"
+    remediation: "Use a single conditional UPDATE, or SELECT ... FOR UPDATE inside a transaction"
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

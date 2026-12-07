@@ -1,0 +1,13 @@
+--- a/internal/client/fetch.go
++++ b/internal/client/fetch.go
+@@ -11,9 +11,9 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	defer resp.Body.Close()
+ 	if resp.StatusCode != http.StatusOK {
+ 		return nil, fmt.Errorf("unexpected status %d", resp.StatusCode)
+ 	}
++	defer resp.Body.Close()
+ 	return io.ReadAll(resp.Body)
+ }

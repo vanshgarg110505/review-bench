@@ -1,0 +1,23 @@
+--- a/src/main/java/com/acme/tickets/SeatReservationService.java
++++ b/src/main/java/com/acme/tickets/SeatReservationService.java
+@@ -1,16 +1,16 @@
+ package com.acme.tickets;
+ 
+-import java.util.HashMap;
+ import java.util.Map;
++import java.util.concurrent.ConcurrentHashMap;
+ 
+ public class SeatReservationService {
+-    private final Map<String, Integer> remaining = new HashMap<>();
++    private final Map<String, Integer> remaining = new ConcurrentHashMap<>();
+ 
+-    public synchronized void open(String eventId, int seats) {
++    public void open(String eventId, int seats) {
+         remaining.put(eventId, seats);
+     }
+ 
+-    public synchronized boolean reserve(String eventId, int seats) {
++    public boolean reserve(String eventId, int seats) {
+         int available = remaining.getOrDefault(eventId, 0);
+         if (available < seats) {
+             return false;

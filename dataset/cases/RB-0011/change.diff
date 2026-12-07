@@ -1,0 +1,18 @@
+--- a/src/main/java/com/acme/metrics/LatencyStats.java
++++ b/src/main/java/com/acme/metrics/LatencyStats.java
+@@ -6,14 +6,7 @@
+ 
+ public class LatencyStats {
+     public long average(List<Long> samples) {
+-        if (samples.isEmpty()) {
+-            return 0L;
+-        }
+-        long sum = 0;
+-        for (long s : samples) {
+-            sum += s;
+-        }
+-        return sum / samples.size();
++        return samples.stream().mapToLong(Long::longValue).sum() / samples.size();
+     }
+ 
+     public long percentile(List<Long> samples, int p) {

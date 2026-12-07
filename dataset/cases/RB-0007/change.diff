@@ -1,0 +1,21 @@
+--- a/src/main/java/com/acme/payments/PaymentService.java
++++ b/src/main/java/com/acme/payments/PaymentService.java
+@@ -14,13 +14,13 @@
+         this.orders = orders;
+     }
+ 
+-    public void charge(String orderId, BigDecimal amount) {
++    public boolean charge(String orderId, BigDecimal amount) {
+         try {
+             gateway.charge(orderId, amount);
+-        } catch (GatewayException e) {
+-            log.error("Gateway rejected charge for order {}", orderId, e);
+-            throw new PaymentFailedException(orderId, e);
++            orders.markPaid(orderId);
++            return true;
++        } catch (Exception e) {
++            return false;
+         }
+-        orders.markPaid(orderId);
+     }
+ }

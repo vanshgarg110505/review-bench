@@ -1,0 +1,159 @@
+rules:
+  - id: rb.go.sql-string-building
+    languages: [go]
+    severity: ERROR
+    message: SQL query is built with fmt.Sprintf or string concatenation, which allows SQL injection. Use placeholders and pass values as arguments.
+    pattern-either:
+      - pattern: $DB.Query(fmt.Sprintf(...))
+      - pattern: $DB.QueryRow(fmt.Sprintf(...))
+      - pattern: $DB.Exec(fmt.Sprintf(...))
+      - pattern: $DB.Query("..." + $X)
+      - pattern: $DB.QueryRow("..." + $X)
+      - pattern: $DB.Exec("..." + $X)
+      - pattern: $DB.Query("..." + $X + ...)
+      - pattern: $DB.QueryContext($CTX, fmt.Sprintf(...))
+      - pattern: $DB.ExecContext($CTX, fmt.Sprintf(...))
+    metadata:
+      reviewbench_category: SQL_INJECTION
+      reviewbench_severity: CRITICAL
+
+  - id: rb.go.resource-not-closed
+    languages: [go]
+    severity: WARNING
+    message: A file, response body or connection is opened but never closed in this function. It leaks a descriptor on every call. Add a deferred Close right after checking the error.
+    patterns:
+      - pattern-either:
+          - pattern: $F, $ERR := os.Open(...)
+          - pattern: $F, $ERR := os.Create(...)
+          - pattern: $F, $ERR := os.OpenFile(...)
+          - pattern: $F, $ERR := http.Get(...)
+          - pattern: $F, $ERR := net.Dial(...)
+      - pattern-not-inside: |
+          func $M(...) $R {
+            ...
+            defer $F.Close()
+            ...
+          }
+      - pattern-not-inside: |
+          func $M(...) {
+            ...
+            defer $F.Close()
+            ...
+          }
+      - pattern-not-inside: |
+          func $M(...) $R {
+            ...
+            defer $F.Body.Close()
+            ...
+          }
+      - pattern-not-inside: |
+          func $M(...) {
+            ...
+            $F.Close()
+            ...
+          }
+      - pattern-not-inside: |
+          func $M(...) $R {
+            ...
+            $F.Close()
+            ...
+          }
+      - pattern-not-inside: |
+          func $M(...) $R {
+            ...
+            return $F, ...
+          }
+    metadata:
+      reviewbench_category: RESOURCE_LEAK
+      reviewbench_severity: MEDIUM
+
+  - id: rb.go.error-ignored
+    languages: [go]
+    severity: WARNING
+    message: The error returned by this call is discarded, so failures pass silently and the program continues with invalid state. Check and handle the error.
+    pattern-either:
+      - pattern: $X, _ := $F.Write(...)
+      - pattern: $X, _ = $F.Write(...)
+      - pattern: _ = $F.Close()
+      - pattern: _ = json.NewEncoder(...).Encode(...)
+      - pattern: _ = $DB.Exec(...)
+      - pattern: $X, _ := $DB.Exec(...)
+    metadata:
+      reviewbench_category: EXCEPTION_HANDLING
+      reviewbench_severity: MEDIUM
+
+  - id: rb.go.map-written-from-goroutine-without-lock
+    languages: [go]
+    severity: WARNING
+    message: A map is written inside a goroutine without a mutex. Concurrent map writes panic or corrupt data in Go. Guard the map with a sync.Mutex or use sync.Map.
+    patterns:
+      - pattern: $M[$K] = $V
+      - pattern-inside: |
+          go func(...) {
+            ...
+          }(...)
+      - pattern-not-inside: |
+          go func(...) {
+            ...
+            $MU.Lock()
+            ...
+          }(...)
+    metadata:
+      reviewbench_category: RACE_CONDITION
+      reviewbench_severity: HIGH
+
+  - id: rb.go.shared-counter-in-goroutine
+    languages: [go]
+    severity: WARNING
+    message: A shared variable is incremented inside a goroutine without atomic operations or a lock. Concurrent increments lose updates (data race). Use sync/atomic or a mutex.
+    patterns:
+      - pattern-either:
+          - pattern: $C++
+          - pattern: $C += $X
+      - pattern-inside: |
+          go func(...) {
+            ...
+          }(...)
+      - pattern-not-inside: |
+          go func(...) {
+            ...
+            $MU.Lock()
+            ...
+          }(...)
+    metadata:
+      reviewbench_category: RACE_CONDITION
+      reviewbench_severity: HIGH
+
+  - id: rb.go.logging-sensitive-value
+    languages: [go]
+    severity: ERROR
+    message: A password, token, secret or other credential-like value is written to the log. Logs are widely readable and long-lived. Mask or omit the value.
+    patterns:
+      - pattern-either:
+          - pattern: log.Printf(..., $X, ...)
+          - pattern: log.Println(..., $X, ...)
+          - pattern: $L.Infof(..., $X, ...)
+          - pattern: $L.Debugf(..., $X, ...)
+          - pattern: $L.Info(..., $X, ...)
+      - metavariable-regex:
+          metavariable: $X
+          regex: (?is)^(?!\s*["'])(?!.*(mask|redact|hash|sanitiz|obfuscat|digest)).*(password|passwd|secret|token|apikey|api_key|credential|ssn|cardnumber|cvv).*$
+    metadata:
+      reviewbench_category: SENSITIVE_LOGGING
+      reviewbench_severity: HIGH
+
+  - id: rb.go.query-inside-loop
+    languages: [go]
+    severity: WARNING
+    message: A database query is executed on every iteration of a loop (N+1 pattern). Latency grows linearly with the data size. Fetch the data with one batched query.
+    patterns:
+      - pattern-inside: |
+          for ... {
+            ...
+          }
+      - pattern-either:
+          - pattern: $DB.Query(...)
+          - pattern: $DB.QueryRow(...)
+    metadata:
+      reviewbench_category: PERFORMANCE
+      reviewbench_severity: MEDIUM

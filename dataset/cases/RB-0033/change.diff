@@ -1,0 +1,15 @@
+--- a/app/importers/yaml_loader.py
++++ b/app/importers/yaml_loader.py
+@@ -1,6 +1,10 @@
+-import json
+ from pathlib import Path
++
++import yaml
+ 
+ 
+ def load_manifest(path: Path) -> dict:
+-    return json.loads(path.read_text(encoding="utf-8"))
++    data = yaml.safe_load(path.read_text(encoding="utf-8"))
++    if not isinstance(data, dict):
++        raise ValueError("manifest must be a mapping")
++    return data

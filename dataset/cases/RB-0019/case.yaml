@@ -1,0 +1,19 @@
+id: "RB-0019"
+language: "javascript"
+category: "BROKEN_AUTHORIZATION"
+severity: "HIGH"
+clean: false
+description: "Add invoice download endpoint"
+filePath: "src/routes/invoices.js"
+explanation: "Authentication is enforced but authorization is not, so invoices of other customers are exposed."
+remediation: "Apply the same ownership check or move it into shared middleware."
+expectedFindings:
+  - lineStart: 19
+    lineEnd: 19
+    category: "BROKEN_AUTHORIZATION"
+    severity: "HIGH"
+    message: "The PDF endpoint only checks that the caller is logged in; any user can download any invoice by id (IDOR)"
+    rootCause: "The ownership check from the JSON endpoint was not repeated for the new route"
+    remediation: "Load the invoice and verify invoice.customerId === req.user.id before rendering"
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

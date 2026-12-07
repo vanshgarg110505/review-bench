@@ -1,0 +1,20 @@
+--- a/src/main/java/com/acme/auth/AuditLogger.java
++++ b/src/main/java/com/acme/auth/AuditLogger.java
+@@ -6,7 +6,15 @@
+ public class AuditLogger {
+     private static final Logger log = LoggerFactory.getLogger(AuditLogger.class);
+ 
+-    public void passwordResetRequested(long userId) {
+-        log.info("Password reset requested userId={}", userId);
++    public void passwordResetRequested(long userId, String email) {
++        log.info("Password reset requested userId={} email={}", userId, maskEmail(email));
++    }
++
++    static String maskEmail(String email) {
++        int at = email.indexOf('@');
++        if (at <= 1) {
++            return "***";
++        }
++        return email.charAt(0) + "***" + email.substring(at);
+     }
+ }

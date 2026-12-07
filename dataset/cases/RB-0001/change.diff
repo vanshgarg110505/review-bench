@@ -1,0 +1,15 @@
+--- a/src/main/java/com/acme/accounts/ProfileService.java
++++ b/src/main/java/com/acme/accounts/ProfileService.java
+@@ -15,9 +15,9 @@
+             return "Guest";
+         }
+         Profile p = profile.get();
+-        String nick = p.getNickname();
+-        if (nick != null && !nick.isBlank()) {
+-            return nick.trim();
++        String nick = p.getNickname().trim();
++        if (!nick.isEmpty()) {
++            return nick;
+         }
+         return p.getFirstName() + " " + p.getLastName();
+     }

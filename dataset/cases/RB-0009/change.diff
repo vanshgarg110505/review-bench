@@ -1,0 +1,25 @@
+--- a/src/main/java/com/acme/gateway/ResponseCache.java
++++ b/src/main/java/com/acme/gateway/ResponseCache.java
+@@ -1,20 +1,11 @@
+ package com.acme.gateway;
+ 
+-import java.util.Collections;
+-import java.util.LinkedHashMap;
+ import java.util.Map;
++import java.util.concurrent.ConcurrentHashMap;
+ import java.util.function.Function;
+ 
+ public class ResponseCache {
+-    private static final int MAX_ENTRIES = 500;
+-
+-    private final Map<String, byte[]> cache = Collections.synchronizedMap(
+-            new LinkedHashMap<>(16, 0.75f, true) {
+-                @Override
+-                protected boolean removeEldestEntry(Map.Entry<String, byte[]> eldest) {
+-                    return size() > MAX_ENTRIES;
+-                }
+-            });
++    private final Map<String, byte[]> cache = new ConcurrentHashMap<>();
+ 
+     public byte[] get(String url, Function<String, byte[]> loader) {
+         byte[] hit = cache.get(url);

@@ -1,0 +1,19 @@
+--- a/src/main/java/com/acme/io/ChecksumUtil.java
++++ b/src/main/java/com/acme/io/ChecksumUtil.java
+@@ -13,15 +13,12 @@
+ 
+     public static String sha256(Path file) throws IOException, NoSuchAlgorithmException {
+         MessageDigest digest = MessageDigest.getInstance("SHA-256");
+-        InputStream in = Files.newInputStream(file);
+-        try {
++        try (InputStream in = Files.newInputStream(file)) {
+             byte[] buffer = new byte[8192];
+             int read;
+             while ((read = in.read(buffer)) != -1) {
+                 digest.update(buffer, 0, read);
+             }
+-        } finally {
+-            in.close();
+         }
+         return HexFormat.of().formatHex(digest.digest());
+     }

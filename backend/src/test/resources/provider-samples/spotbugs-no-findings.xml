@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<BugCollection version="4.10.5" sequence="0" timestamp="0" analysisTimestamp="0" release="">
+  <Project projectName="">
+    <Jar>/tmp/rb.XXXXXX/classes</Jar>
+    <SrcDir>/src/src/main/java/com/acme/io</SrcDir>
+    <Plugin id="com.h3xstream.findsecbugs" enabled="true"/>
+  </Project>
+  <Errors errors="0" missingClasses="0"></Errors>
+  <FindBugsSummary timestamp="Thu, 3 Dec 2026 09:02:21 +0000" total_classes="1" referenced_classes="23" total_bugs="0" total_size="11" num_packages="1" java_version="21.0.13.1" vm_version="21.0.13.1+2-LTS" cpu_seconds="7.01" clock_seconds="7.00" peak_mbytes="73.79" alloc_mbytes="290.00" gc_seconds="0.79">
+    <FileStats path="com/acme/io/ChecksumUtil.java" bugCount="0" size="11"/>
+    <PackageStats package="com.acme.io" total_bugs="0" total_types="1" total_size="11">
+      <ClassStats class="com.acme.io.ChecksumUtil" sourceFile="ChecksumUtil.java" interface="false" size="11" bugs="0"/>
+    </PackageStats>
+    <FindBugsProfile>
+      <ClassProfile name="edu.umd.cs.findbugs.classfile.engine.ClassInfoAnalysisEngine" totalMilliseconds="1080" invocations="509" avgMicrosecondsPerInvocation="2123" maxMicrosecondsPerInvocation="77522" standardDeviationMicrosecondsPerInvocation="9512"/>
+      <ClassProfile name="edu.umd.cs.findbugs.detect.FieldItemSummary" totalMilliseconds="543" invocations="23" avgMicrosecondsPerInvocation="23618" maxMicrosecondsPerInvocation="296489" standardDeviationMicrosecondsPerInvocation="62690"/>
+      <ClassProfile name="edu.umd.cs.findbugs.detect.FindNoSideEffectMethods" totalMilliseconds="331" invocations="23" avgMicrosecondsPerInvocation="14405" maxMicrosecondsPerInvocation="74462" standardDeviationMicrosecondsPerInvocation="25551"/>
+      <ClassProfile name="edu.umd.cs.findbugs.classfile.engine.ClassDataAnalysisEngine" totalMilliseconds="306" invocations="513" avgMicrosecondsPerInvocation="597" maxMicrosecondsPerInvocation="74847" standardDeviationMicrosecondsPerInvocation="4936"/>
+      <ClassProfile name="edu.umd.cs.findbugs.detect.FunctionsThatMightBeMistakenForProcedures" totalMilliseconds="230" invocations="23" avgMicrosecondsPerInvocation="10042" maxMicrosecondsPerInvocation="72885" standardDeviationMicrosecondsPerInvocation="22237"/>
+      <ClassProfile name="edu.umd.cs.findbugs.classfile.engine.bcel.JavaClassAnalysisEngine" totalMilliseconds="193" invocations="54" avgMicrosecondsPerInvocation="3589" maxMicrosecondsPerInvocation="79782" standardDeviationMicrosecondsPerInvocation="14178"/>
+      <ClassProfile name="edu.umd.cs.findbugs.classfile.engine.asm.ClassReaderAnalysisEngine" totalMilliseconds="187" invocations="470" avgMicrosecondsPerInvocation="399" maxMicrosecondsPerInvocation="69676" standardDeviationMicrosecondsPerInvocation="4793"/>
+      <ClassProfile name="edu.umd.cs.findbugs.util.TopologicalSort" totalMilliseconds="181" invocations="470" avgMicrosecondsPerInvocation="386" maxMicrosecondsPerInvocation="60851" standardDeviationMicrosecondsPerInvocation="3948"/>
+      <ClassProfile name="edu.umd.cs.findbugs.detect.OverridingEqualsNotSymmetrical" totalMilliseconds="172" invocations="23" avgMicrosecondsPerInvocation="7493" maxMicrosecondsPerInvocation="74295" standardDeviationMicrosecondsPerInvocation="19740"/>
+      <ClassProfile name="edu.umd.cs.findbugs.OpcodeStack$JumpInfoFactory" totalMilliseconds="152" invocations="98" avgMicrosecondsPerInvocation="1558" maxMicrosecondsPerInvocation="61786" standardDeviationMicrosecondsPerInvocation="6218"/>
+    </FindBugsProfile>
+  </FindBugsSummary>
+  <ClassFeatures></ClassFeatures>
+  <History></History>
+</BugCollection>

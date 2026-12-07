@@ -1,0 +1,19 @@
+id: "RB-0025"
+language: "go"
+category: "RACE_CONDITION"
+severity: "HIGH"
+clean: false
+description: "Remove mutex from in-memory store"
+filePath: "internal/cache/store.go"
+explanation: "Go maps are not safe for concurrent write; the read lock in Get provides no protection when Set bypasses the lock."
+remediation: "Hold the write lock in Set."
+expectedFindings:
+  - lineStart: 22
+    lineEnd: 22
+    category: "RACE_CONDITION"
+    severity: "HIGH"
+    message: "Writes to the map are no longer protected by the mutex, causing a data race with concurrent readers (and possible fatal 'concurrent map writes')"
+    rootCause: "Lock/Unlock were removed from Set while Get still relies on the RWMutex"
+    remediation: "Restore s.mu.Lock() and defer s.mu.Unlock() in Set"
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

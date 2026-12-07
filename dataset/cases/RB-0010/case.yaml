@@ -1,0 +1,19 @@
+id: "RB-0010"
+language: "java"
+category: "BUSINESS_LOGIC"
+severity: "HIGH"
+clean: false
+description: "Apply coupon before bulk discount"
+filePath: "src/main/java/com/acme/pricing/PriceCalculator.java"
+explanation: "A large coupon on a small order yields a negative price which downstream code treats as a refund."
+remediation: "Re-add the zero floor after the final subtraction."
+expectedFindings:
+  - lineStart: 10
+    lineEnd: 10
+    category: "BUSINESS_LOGIC"
+    severity: "HIGH"
+    message: "When the coupon exceeds the subtotal the price becomes negative; the lower bound at zero was removed"
+    rootCause: "Reordering the discounts also dropped the max(ZERO) clamp, allowing negative totals (credits to the customer)"
+    remediation: "Clamp the result with .max(BigDecimal.ZERO) after applying all discounts"
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

@@ -1,0 +1,24 @@
+--- a/src/main/java/com/acme/metrics/HitCounter.java
++++ b/src/main/java/com/acme/metrics/HitCounter.java
+@@ -1,16 +1,16 @@
+ package com.acme.metrics;
+ 
+-import java.util.HashMap;
+ import java.util.Map;
++import java.util.concurrent.ConcurrentHashMap;
+ 
+ public class HitCounter {
+-    private final Map<String, Long> hits = new HashMap<>();
++    private final Map<String, Long> hits = new ConcurrentHashMap<>();
+ 
+-    public synchronized void record(String path) {
+-        hits.put(path, hits.getOrDefault(path, 0L) + 1);
++    public void record(String path) {
++        hits.merge(path, 1L, Long::sum);
+     }
+ 
+-    public synchronized long count(String path) {
++    public long count(String path) {
+         return hits.getOrDefault(path, 0L);
+     }
+ }

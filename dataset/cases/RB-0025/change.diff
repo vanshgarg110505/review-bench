@@ -1,0 +1,10 @@
+--- a/internal/cache/store.go
++++ b/internal/cache/store.go
+@@ -19,7 +19,5 @@
+ }
+ 
+ func (s *Store) Set(key, value string) {
+-	s.mu.Lock()
+-	defer s.mu.Unlock()
+ 	s.items[key] = value
+ }

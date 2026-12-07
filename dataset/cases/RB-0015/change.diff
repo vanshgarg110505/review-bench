@@ -1,0 +1,18 @@
+--- a/app/sessions/store.py
++++ b/app/sessions/store.py
+@@ -1,12 +1,12 @@
+ import base64
+-import json
++import pickle
+ 
+ 
+ def dump_session(data: dict) -> str:
+-    raw = json.dumps(data, separators=(",", ":")).encode("utf-8")
++    raw = pickle.dumps(data)
+     return base64.urlsafe_b64encode(raw).decode("ascii")
+ 
+ 
+ def load_session(token: str) -> dict:
+     raw = base64.urlsafe_b64decode(token.encode("ascii"))
+-    return json.loads(raw)
++    return pickle.loads(raw)

@@ -1,0 +1,18 @@
+--- a/src/main/java/com/acme/docs/web/DocumentController.java
++++ b/src/main/java/com/acme/docs/web/DocumentController.java
+@@ -25,4 +25,15 @@
+         }
+         return ResponseEntity.ok(DocumentDto.from(doc));
+     }
++
++    @PutMapping("/{id}/title")
++    public ResponseEntity<DocumentDto> rename(@PathVariable long id, @RequestBody RenameRequest req) {
++        Document doc = documents.find(id);
++        if (doc == null) {
++            return ResponseEntity.notFound().build();
++        }
++        doc.setTitle(req.title());
++        documents.save(doc);
++        return ResponseEntity.ok(DocumentDto.from(doc));
++    }
+ }

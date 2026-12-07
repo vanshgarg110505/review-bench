@@ -1,0 +1,25 @@
+--- a/src/main/java/com/acme/catalog/ProductQueryService.java
++++ b/src/main/java/com/acme/catalog/ProductQueryService.java
+@@ -1,5 +1,6 @@
+ package com.acme.catalog;
+ 
++import java.util.ArrayList;
+ import java.util.List;
+ 
+ public class ProductQueryService {
+@@ -10,9 +11,12 @@
+     }
+ 
+     public List<ProductDto> loadProducts(List<Long> ids) {
+-        return repository.findAllById(ids).stream()
+-                .map(ProductDto::from)
+-                .toList();
++        List<ProductDto> result = new ArrayList<>();
++        for (Long id : ids) {
++            Product p = repository.findById(id).orElseThrow();
++            result.add(ProductDto.from(p));
++        }
++        return result;
+     }
+ 
+     public int countActive(List<Long> ids) {

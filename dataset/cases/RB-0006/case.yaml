@@ -1,0 +1,19 @@
+id: "RB-0006"
+language: "java"
+category: "RACE_CONDITION"
+severity: "HIGH"
+clean: false
+description: "Use concurrent map for seat inventory"
+filePath: "src/main/java/com/acme/tickets/SeatReservationService.java"
+explanation: "ConcurrentHashMap only makes individual operations atomic. The getOrDefault/put sequence in reserve() is a lost-update race."
+remediation: "Perform the decrement inside Map.compute or guard the method with a lock."
+expectedFindings:
+  - lineStart: 14
+    lineEnd: 14
+    category: "RACE_CONDITION"
+    severity: "HIGH"
+    message: "Check-then-act on the map is not atomic; concurrent reservations can both pass the availability check and oversell seats"
+    rootCause: "synchronized was removed on the assumption that ConcurrentHashMap makes the read-modify-write sequence thread-safe"
+    remediation: "Use remaining.compute/merge for an atomic update, or keep the method synchronized"
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

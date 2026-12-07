@@ -1,0 +1,12 @@
+id: "RB-0033"
+language: "python"
+category: "INSECURE_DESERIALIZATION"
+severity: "LOW"
+clean: true
+description: "Load import manifests from YAML"
+filePath: "app/importers/yaml_loader.py"
+explanation: "yaml.safe_load only constructs plain data types, and the result shape is validated."
+remediation: "No remediation required."
+expectedFindings: []
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

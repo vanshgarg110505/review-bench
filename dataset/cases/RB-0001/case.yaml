@@ -1,0 +1,19 @@
+id: "RB-0001"
+language: "java"
+category: "NULL_POINTER"
+severity: "MEDIUM"
+clean: false
+description: "Simplify display name resolution in profile service"
+filePath: "src/main/java/com/acme/accounts/ProfileService.java"
+explanation: "The refactor drops the null guard on the optional nickname. Users with no nickname now trigger a NullPointerException instead of falling back to their full name."
+remediation: "Restore the null check before dereferencing the nickname, or normalise it with Objects.requireNonNullElse."
+expectedFindings:
+  - lineStart: 18
+    lineEnd: 18
+    category: "NULL_POINTER"
+    severity: "MEDIUM"
+    message: "getNickname() may return null for users without a nickname, so trim() throws NullPointerException"
+    rootCause: "The null check on the nickname was removed while the field is still nullable"
+    remediation: "Keep the null check: if (nick != null && !nick.isBlank()) return nick.trim();"
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

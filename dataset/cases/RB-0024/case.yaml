@@ -1,0 +1,26 @@
+id: "RB-0024"
+language: "typescript"
+category: "PERFORMANCE"
+severity: "LOW"
+clean: false
+description: "Rewrite dedupe helper to avoid Set"
+filePath: "src/utils/dedupe.ts"
+explanation: "Both helpers regress from linear to quadratic time, noticeable on lists with tens of thousands of ids."
+remediation: "Use Set for membership and deduplication."
+expectedFindings:
+  - lineStart: 2
+    lineEnd: 2
+    category: "PERFORMANCE"
+    severity: "LOW"
+    message: "indexOf inside filter makes deduplication O(n^2) for large lists"
+    rootCause: "A linear Set-based approach was replaced by repeated linear scans"
+    remediation: "Use new Set(ids)"
+  - lineStart: 6
+    lineEnd: 6
+    category: "PERFORMANCE"
+    severity: "LOW"
+    message: "includes() on an array inside filter makes intersect O(n*m)"
+    rootCause: "The Set lookup table was removed"
+    remediation: "Build a Set from b and use has()"
+verifiedBy: "ReviewBench authors (pending independent review)"
+verifiedAt: "2026-12-02"

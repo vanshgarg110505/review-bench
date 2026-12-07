@@ -1,0 +1,9 @@
+--- a/src/services/userFormatter.ts
++++ b/src/services/userFormatter.ts
+@@ -10,5 +10,5 @@
+ }
+ 
+ export function formatCity(user: User): string {
+-  return user.address?.city ?? 'Unknown';
++  return user.address!.city.toUpperCase();
+ }
